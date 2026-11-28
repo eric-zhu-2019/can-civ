@@ -26,7 +26,7 @@ export function openCityPanel(city, ctx) {
     kind: "city",
     stripe: col,
     title: city.name,
-    titleHtml: `${isCapital(city) ? `<span class="cap" title="National capital">★</span> ` : ""}${esc(city.name)}`,
+    titleHtml: `${isCapital(city) ? `<span class="cap" title="Provincial capital">★</span> ` : ""}${esc(city.name)}`,
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth),
     sections: [
@@ -34,8 +34,8 @@ export function openCityPanel(city, ctx) {
       { title: "Amenities &amp; Housing", html: amenities(city, n) + gdpRow(city) },
       { title: "Districts · where people work", html: industries(city, nation) },
     ],
-    foot: `Source: ${esc(nation.vintage)} (tables C24030, B19025, B19013, B25064, B25077, B23025)${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}.
-      Green ×N = this industry's share of jobs is N× the U.S. share.`,
+    foot: `Source: ${esc(nation.vintage)} (Statistics Canada Census Profile)${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}.
+      Green ×N = this industry's share of jobs is N× its share across BC.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

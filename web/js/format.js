@@ -9,7 +9,7 @@ export function compact(n) {
 }
 
 export const money = (n) => (n == null ? "–" : "$" + compact(n));
-export const dollars = (n) => (n == null ? "–" : "$" + Math.round(n).toLocaleString("en-US"));
+export const dollars = (n) => (n == null ? "–" : "$" + Math.round(n).toLocaleString("en-CA"));
 export const int = (n) => (n == null ? "–" : Math.round(n).toLocaleString("en-US"));
 export const pct = (x, d = 1) => (x == null ? "–" : (x * 100).toFixed(d) + "%");
 

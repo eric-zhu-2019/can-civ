@@ -35,7 +35,7 @@ export function initPedia(data) {
       <p>The map is a stylised strategy map, not a navigation map: coasts, lakes and rivers follow the hex grid and are
       smoothed, so narrow straits and small lakes do not appear.</p>
       <h4>Controls</h4>
-      <p>Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a city or a state to open it ·
+      <p>Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a city or a regional district to open it ·
       / or ⌘K to search · L to cycle lenses · R to show or hide resources · ? for all shortcuts · Esc to close.</p>
       <p>The address bar always holds a link to what you're looking at (lens, selection and view); use <i>Share</i> to copy it
       or to download a picture.</p>`,
@@ -45,8 +45,9 @@ export function initPedia(data) {
       (where workers live, not where they work). <b>Gold is GDP</b>: output per year, counted where the work is done.</p>
       <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.label)}${y.key === "gold" ? " (GDP)" : ""}</b><br>${esc(y.description)}</td></tr>`).join("")}</table>
       <h4>Amenities &amp; housing</h4>
-      <p>Unemployment = unemployed ÷ civilian labour force (B23025). Rent ÷ income = median gross rent × 12 ÷ median household
-      income: a rough affordability signal, not a household-level burden rate.</p>`,
+      <p>Unemployment = unemployed ÷ labour force in the census reference week of May 2021, during the pandemic, so
+      it runs higher than usual. Home value is the average value of owner-occupied dwellings as their owners estimate it.
+      Rent is the median monthly shelter cost of renter households.</p>`,
     States: () => `
       ${h2("terrain", "🗺️", "Regional districts")}
       <p>Click any land hex without a city to open its regional district. BC's 29 regional districts (census
@@ -54,7 +55,7 @@ export function initPedia(data) {
       same tables as the cities (${esc(data.nation.vintage)}${data.nation.gdp_vintage ? `; GDP from ${esc(data.nation.gdp_vintage)}` : ""}),
       not the sum of its cities, so rural areas count too.</p>
       <p><b>Ranks</b> compare the 29 regional districts; 1 is the largest.</p>
-      ${data.states ? "" : `<p class="muted">This data build has no states.json, so state panels show names and cities only.</p>`}`,
+      ${data.states ? "" : `<p class="muted">This data build has no states.json, so regional district panels show names and cities only.</p>`}`,
     Terrain: () => {
       const t = data.w?.tables || resolveTables(data.world.tables);
       const hasCover = Array.isArray(data.world.cover);
@@ -77,15 +78,14 @@ export function initPedia(data) {
       <h4>${icon("r-hydro", "💧", { size: 16 })} Water</h4>
       <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
       <h4>Beyond the borders</h4>
-      <p class="muted">Foreign land (Canada, Mexico, and in the Caribbean Cuba and the Bahamas) is drawn under a light fog:
+      <p class="muted">Land outside BC (Alberta, Yukon, the Northwest Territories, Alaska, Washington, Idaho and Montana) is drawn under a light fog:
       it is shown for context and not mapped in detail.</p>`;
     },
     Lenses: () => `
       ${h2("layers", "▤", "Lenses")}
-      <p>Lenses recolour the map by one measure, built from county data (${esc(data.lenses.vintage)}). Each hex is sampled
-      at 7 points. A county covering some of them is assumed to cover that share of the hex. Small dense counties that no
-      sample hits (Manhattan, Virginia's independent cities) are added to the hex containing their centre. Income and home
-      value are averaged over the counties in a hex, weighted by population.</p>
+      <p>Lenses recolour the map by one measure (${esc(data.lenses.vintage)}). People and prosperity lenses use the
+      figures of the municipality, electoral area or reserve that covers most of each hex; population density is counted
+      per hex from dissemination-area populations; land lenses are the hex's own land-cover shares.</p>
       <p>The legend shows how many hexes fall at each value. Hover or drag on it to show only that range on the map.</p>
       ${(data.lenses.groups || [{ id: null, name: "" }]).map((g) => {
         const ls = data.lenses.lenses.filter((l) => !g.id || l.group === g.id);

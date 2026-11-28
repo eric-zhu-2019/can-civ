@@ -70,8 +70,7 @@ export async function install(app) {
     if (!sec || sec.querySelector(".cv-plink")) return;
     const p = document.createElement("p");
     p.className = "cv-plink";
-    p.innerHTML = `These are residents' industries (ACS). The metro's specialised districts, from jobs counted at employers (BLS QCEW), are in the City View. <button type="button">Districts ›</button>`;
-    p.querySelector("button").onclick = () => openCityView(city, { section: "districts" });
+    p.innerHTML = `These are residents' industries: the labour force by industry, counted where people live (2021 Census).`;
     sec.appendChild(p);
   }
   app.panels.city = (city, ctx) => {
