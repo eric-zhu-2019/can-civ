@@ -36,6 +36,16 @@ cd pipeline && uv sync && .venv/bin/python download.py && .venv/bin/python build
 python3 -m http.server 5173 --directory web
 ```
 
+## Deploy
+
+The site is static files. It is hosted on Cloudflare (Workers static assets, `wrangler.jsonc`):
+
+```bash
+wrangler deploy
+```
+
+Live at https://bc-civ.ezhu5121.workers.dev
+
 ## Data sources
 
 Statistics Canada 2021 Census Profile (SDMX API) and GDP by metro (36-10-0468); 2021 census boundaries and the
@@ -45,5 +55,6 @@ Each is listed in the in-app Almanac.
 
 ## Not yet adapted from usaciv
 
-Roads, railways, ports and airports; the City View's citizens and districts; military, wonders and trade layers;
-and a good deal of wording that still says "state", "county" or names U.S. sources.
+Advisors that need data BC does not have yet are hidden (People, Prosperity, Knowledge, Explorer, Military,
+Commerce, Culture). There are no wonders, military or trade layers, no yearly population series for cities, and
+no port tonnage.

@@ -1,0 +1,6 @@
+{
+  // Static hosting for the site in web/ (no build step). Deploy: wrangler deploy
+  "name": "bc-civ",
+  "compatibility_date": "2026-10-19",
+  "assets": { "directory": "./web" }
+}
