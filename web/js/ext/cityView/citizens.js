@@ -39,36 +39,36 @@ const PHRASE = {
     elder: ["is 65 or older", "are 65 or older"],
   },
   commute: {
-    drove_alone: ["drives to work alone", "drive to work alone"],
-    carpool: ["carpools to work", "carpool to work"],
+    drove_alone: ["drives to work", "drive to work"],
+    carpool: ["rides to work as a passenger", "ride to work as passengers"],
     transit: ["takes public transit to work", "take public transit to work"],
     walk: ["walks to work", "walk to work"],
-    other: ["bikes or takes a taxi, motorcycle or other way to work", "bike or take a taxi, motorcycle or other way to work"],
+    other: ["bikes or gets to work some other way", "bike or get to work some other way"],
     home: ["works from home", "work from home"],
   },
   education: {
-    less_than_hs: ["has no high-school diploma", "have no high-school diploma"],
-    high_school: ["finished high school (or a GED) but no college", "finished high school (or a GED) but no college"],
-    some_college: ["has some college or an associate's degree", "have some college or an associate's degree"],
+    less_than_hs: ["has no certificate, diploma or degree", "have no certificate, diploma or degree"],
+    high_school: ["finished high school and nothing further", "finished high school and nothing further"],
+    some_college: ["has a college, trades or other certificate below a bachelor's", "have a college, trades or other certificate below a bachelor's"],
     bachelors: ["has a bachelor's degree (and no higher)", "have a bachelor's degree (and no higher)"],
-    graduate: ["has a master's, professional degree or doctorate", "have a master's, professional degree or doctorate"],
+    graduate: ["has a degree above a bachelor's", "have a degree above a bachelor's"],
   },
   nativity: {
-    born_in_state: ["was born in the state they live in", "were born in the state they live in"],
-    other_state: ["was born in another U.S. state", "were born in another U.S. state"],
-    native_abroad: ["was born a U.S. citizen abroad or in a U.S. territory", "were born U.S. citizens abroad or in U.S. territories"],
-    foreign_born: ["was born in another country", "were born in another country"],
+    born_in_state: ["was born in Canada", "were born in Canada"],
+    other_state: ["immigrated to Canada before 2001", "immigrated to Canada before 2001"],
+    native_abroad: ["is a non-permanent resident", "are non-permanent residents"],
+    foreign_born: ["immigrated to Canada in 2001 or later", "immigrated to Canada in 2001 or later"],
   },
 };
 
 // Short legend labels (the file's labels are long).
 const SHORT = {
-  workforce: { executive: "Executives", engineer: "Engineers", scholar: "Teachers & arts", healer: "Health", service: "Service",
-    clerk: "Sales & office", farmer: "Farm", builder: "Builders", maker: "Makers & movers" },
-  age: { child: "Under 18", young: "18–34", midlife: "35–64", elder: "65+" },
-  commute: { drove_alone: "Drive alone", carpool: "Carpool", transit: "Transit", walk: "Walk", other: "Bike & other", home: "From home" },
-  education: { less_than_hs: "No diploma", high_school: "High school", some_college: "Some college", bachelors: "Bachelor's", graduate: "Graduate" },
-  nativity: { born_in_state: "This state", other_state: "Other state", native_abroad: "U.S. citizen abroad", foreign_born: "Other country" },
+  workforce: { executive: "Senior managers", engineer: "Science & tech", scholar: "Teaching, law & arts", healer: "Health", service: "Sales & service",
+    clerk: "Business & office", farmer: "Resources & farm", builder: "Trades & transport", maker: "Manufacturing" },
+  age: { child: "Under 15", young: "15–34", midlife: "35–64", elder: "65+" },
+  commute: { drove_alone: "Drive", carpool: "Passenger", transit: "Transit", walk: "Walk", other: "Bike & other", home: "From home" },
+  education: { less_than_hs: "No certificate", high_school: "High school", some_college: "College or trades", bachelors: "Bachelor's", graduate: "Above bachelor's" },
+  nativity: { born_in_state: "Born in Canada", other_state: "Immigrated before 2001", native_abroad: "Non-permanent", foreign_born: "Immigrated 2001+" },
 };
 
 /** Largest-remainder rounding of counts into n figures (the pipeline's method, for rows without figures). */
@@ -102,7 +102,7 @@ function sentence(rowId, key, share, natShare, cityName, noun) {
   const ph = PHRASE[rowId]?.[key] || ["is in this group", "are in this group"];
   const us = oneIn(natShare);
   const lead = a.text.charAt(0).toUpperCase() + a.text.slice(1);
-  return `${lead} ${noun[1]} in ${cityName} ${a.plural ? ph[1] : ph[0]}${us ? ` (US: ${us.text})` : ""}`;
+  return `${lead} ${noun[1]} in ${cityName} ${a.plural ? ph[1] : ph[0]}${us ? ` (BC: ${us.text})` : ""}`;
 }
 
 function rowModel(rowDef, row, nat, groups, figuresN) {
@@ -127,7 +127,7 @@ export function citizensHtml(m, data) {
   if (!data || !data.cities) return `<p class="muted cv-note">The citizen mix is not available.</p>`;
   const row0 = data.cities[c.id];
   if (!row0) {
-    return `<p class="muted cv-note">Census published none of the citizen tables for ${esc(c.name)} in the ${esc(data.vintage || "ACS 1-year")} release (it leaves out small areas), so there are no citizen figures here.</p>`;
+    return `<p class="muted cv-note">The census suppressed the citizen tables for ${esc(c.name)}, so there are no citizen figures here.</p>`;
   }
   const nat = data.national || {};
   const groups = data.groups || {};
@@ -139,20 +139,20 @@ export function citizensHtml(m, data) {
   const ba = row0.education?.bachelors_plus, usBa = nat.education?.bachelors_plus;
   const fb = row0.nativity?.foreign_born ?? row0.nativity?.shares?.foreign_born;
   const usFb = nat.nativity?.foreign_born ?? nat.nativity?.shares?.foreign_born;
-  const chip = (v, us, fmt, lbl, tip) => (v == null ? "" : `<div class="cv-cz-chip" title="${esc(tip)}"><b>${fmt(v)}</b><span>${esc(lbl)}</span>${us != null ? `<small>US ${fmt(us)}</small>` : ""}</div>`);
+  const chip = (v, us, fmt, lbl, tip) => (v == null ? "" : `<div class="cv-cz-chip" title="${esc(tip)}"><b>${fmt(v)}</b><span>${esc(lbl)}</span>${us != null ? `<small>BC ${fmt(us)}</small>` : ""}</div>`);
   const top = (row0.specialists || []).find((s) => s.ratio >= (data.rule?.specialist_high ?? 1.5));
   const topRow = ROWS.find((r) => r.id === top?.row);
   const great = top && topRow ? `<div class="cv-great" style="--fc:${esc(CATEGORY_COLOR[top.row]?.[top.key] || "#c9a45c")}">
       <span class="cv-great-fig" data-great="${esc(top.row)}|${esc(top.key)}" aria-hidden="true"></span>
       <div><small>Standout citizens</small><b>${esc(label[top.row]?.[top.key] || top.key)}</b>
-      <span>${pct(top.share, 1)} of ${esc(topRow.noun[1])} here, ${pct(top.national, 1)} nationally: ${top.ratio.toFixed(1)}× the U.S. share.</span></div></div>` : "";
+      <span>${pct(top.share, 1)} of ${esc(topRow.noun[1])} here, ${pct(top.national, 1)} across BC: ${top.ratio.toFixed(1)}× BC's share.</span></div></div>` : "";
 
   const rows = ROWS.map((rd) => {
     const row = row0[rd.id];
     const head = `<div class="cv-cz-h"><b>${esc(rd.title)}</b><span>${esc(rd.sub)}</span></div>`;
     if (!row) {
       return `<div class="cv-cz-row missing" data-row="${rd.id}">${head}
-        <p class="muted cv-note">Census did not publish this table for ${esc(c.name)} in the ${esc(data.vintage || "ACS 1-year")} release, so this row is left out.</p></div>`;
+        <p class="muted cv-note">The census suppressed this table for ${esc(c.name)}, so this row is left out.</p></div>`;
     }
     const { keys, n, figs, natFigs } = rowModel(rd, row, nat[rd.id], groups, data.figures || {});
     if (!figs) return `<div class="cv-cz-row missing" data-row="${rd.id}">${head}<p class="muted cv-note">No counts for this row.</p></div>`;
@@ -172,15 +172,15 @@ export function citizensHtml(m, data) {
       const sh = row.shares?.[k], us = nat[rd.id]?.shares?.[k];
       const sp = specs.get(`${rd.id}|${k}`);
       const chev = sp ? `<em class="${sp.ratio >= 1 ? "up" : "down"}" title="${sp.ratio.toFixed(1)}× the U.S. share">${sp.ratio >= 1 ? "▲" : "▼"}</em>` : "";
-      return `<span class="cv-cz-k${figs[k] ? "" : " zero"}" data-k="${esc(k)}" title="${esc(label[rd.id]?.[k] || k)}: ${sh != null ? pct(sh, 1) : "–"}${us != null ? ` (US ${pct(us, 1)})` : ""}${figs[k] ? "" : ". Rounds to no figure."}"><i style="background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}"></i>${esc(SHORT[rd.id]?.[k] || k)} <small>${sh != null ? pct(sh, 0) : "–"}</small>${chev}</span>`;
+      return `<span class="cv-cz-k${figs[k] ? "" : " zero"}" data-k="${esc(k)}" title="${esc(label[rd.id]?.[k] || k)}: ${sh != null ? pct(sh, 1) : "–"}${us != null ? ` (BC ${pct(us, 1)})` : ""}${figs[k] ? "" : ". Rounds to no figure."}"><i style="background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}"></i>${esc(SHORT[rd.id]?.[k] || k)} <small>${sh != null ? pct(sh, 0) : "–"}</small>${chev}</span>`;
     }).join("");
     // U.S. comparison bar (shares), aligned with the figures' order.
-    const usBar = nat[rd.id]?.shares ? `<div class="cv-cz-us" title="U.S. mix, same order"><span>US</span><div>${keys.map((k) => {
+    const usBar = nat[rd.id]?.shares ? `<div class="cv-cz-us" title="BC mix, same order"><span>BC</span><div>${keys.map((k) => {
       const s = nat[rd.id].shares[k] || 0;
       return s > 0 ? `<i style="flex:${s};background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}" title="${esc(SHORT[rd.id]?.[k] || k)}: ${pct(s, 1)} in the U.S."></i>` : "";
     }).join("")}</div></div>` : "";
     const cap = `Each figure ≈ ${compact(per)} ${rd.noun[1]} · ${compact(row.total)} in all${rd.n && !row.figures ? " · rounded here" : ""}`;
-    const extra = rd.id === "age" && med != null ? ` · median age ${med.toFixed(1)}${usMed != null ? ` (US ${usMed.toFixed(1)})` : ""}` : "";
+    const extra = rd.id === "age" && med != null ? ` · median age ${med.toFixed(1)}${usMed != null ? ` (BC ${usMed.toFixed(1)})` : ""}` : "";
     return `<div class="cv-cz-row" data-row="${rd.id}" style="--n:${n}">${head}
       <div class="cv-figs" role="group" aria-label="${esc(rd.title)}: ${keys.filter((k) => figs[k]).map((k) => `${figs[k]} of ${n} ${SHORT[rd.id]?.[k] || k}`).join(", ")}">${cells.join("")}</div>
       ${usBar}
@@ -190,17 +190,17 @@ export function citizensHtml(m, data) {
   }).join("");
 
   const unreliable = row0.reliable === false
-    ? `<p class="cv-warn">Micropolitan area: the 1-year survey's margins of error are large here, so read these figures as rough.</p>` : "";
+    ? `<p class="cv-warn">Small place: most of these figures come from the census's 25% sample, so read them as rough here.</p>` : "";
   return `
     <div class="cv-cz-top">
-      ${chip(med, usMed, (v) => v.toFixed(1), "median age", "Median age (ACS B01002)")}
-      ${chip(ba, usBa, (v) => pct(v, 0), "have a degree", "Adults 25+ with a bachelor's degree or higher (ACS C15003)")}
-      ${chip(fb, usFb, (v) => pct(v, 0), "born abroad", "Residents born in another country (ACS B05002)")}
+      ${chip(med, usMed, (v) => v.toFixed(1), "median age", "Median age (2021 Census)")}
+      ${chip(ba, usBa, (v) => pct(v, 0), "have a degree", "Adults 25–64 with a bachelor's degree or higher (2021 Census)")}
+      ${chip(fb, usFb, (v) => pct(v, 0), "immigrants", "Residents who are immigrants (2021 Census)")}
     </div>
     ${great}
     ${unreliable}
     <div class="cv-cz${row0.reliable === false ? " unreliable" : ""}">${rows}</div>
-    <p class="cv-note">${esc(data.vintage || "ACS 1-year")}, tables C24010, B01001, C08301, C15003 and B05002. Figures are rounded (largest remainder) so each row adds up; hover or tap a figure for its share. ▲▼ = at least 1.5× or at most 0.67× the U.S. share. Commute counts workers, not all residents.</p>`;
+    <p class="cv-note">${esc(data.vintage || "2021 Census")}, Census Profile (occupation, age, commuting, education and immigration). Figures are rounded (largest remainder) so each row adds up; hover or tap a figure for its share. ▲▼ = at least 1.5× or at most 0.67× BC's share. Commute counts workers, not all residents.</p>`;
 }
 
 /** Paint the figure canvases and wire the read-outs. */

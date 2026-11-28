@@ -41,6 +41,19 @@ for k, (key, _, _) in enumerate(NAICS):
     CHAR["ind_" + key] = 2262 + k
 CHAR_LIST = "+".join(str(v) for v in sorted(set(CHAR.values())))
 
+# Census Profile characteristics behind the City View's citizens (SDMX codes).
+PEOPLE = {
+    "age_0_14": 9, "age_15_19": 14, "age_20_24": 15, "age_25_29": 16, "age_30_34": 17, "age_35_39": 18, "age_40_44": 19,
+    "age_45_49": 20, "age_50_54": 21, "age_55_59": 22, "age_60_64": 23, "age_65": 24, "median_age": 40,
+    "occ_all": 2248, "occ_0": 2249, "occ_1": 2250, "occ_2": 2251, "occ_3": 2252, "occ_4": 2253, "occ_5": 2254, "occ_6": 2255,
+    "occ_7": 2256, "occ_8": 2257, "occ_9": 2258,
+    "commute_total": 2603, "driver": 2605, "passenger": 2606, "transit": 2607, "walk": 2608, "bicycle": 2609, "other": 2610, "at_home": 2594,
+    "edu_total": 2014, "edu_none": 2015, "edu_hs": 2016, "edu_below_bach": 2018, "edu_bach_plus": 2024, "edu_bach": 2025,
+    "imm_total": 1513, "non_imm": 1514, "imm": 1515, "imm_pre1980": 1516, "imm_1980_90": 1517, "imm_1991_2000": 1518,
+    "imm_2001_10": 1519, "imm_2011_21": 1520, "npr": 1523,
+}
+PEOPLE_LIST = "+".join(str(v) for v in sorted(set(PEOPLE.values())))
+
 GHSL = ("https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_H_GLOBE_R2023A/GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100/"
         "V1-0/tiles/GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100_V1_0_{t}.zip")
 GHSL_TILES = ["R3_C8", "R3_C9", "R3_C10", "R3_C11", "R4_C8", "R4_C9", "R4_C10"]
@@ -77,6 +90,9 @@ FILES: dict[str, dict] = {
     "profile_cd": {"url": SDMX + f"DF_CD/A5..1.{CHAR_LIST}.1", "file": "statcan/profile_cd.csv", "sdmx": True},
     "profile_cma": {"url": SDMX + f"DF_CMACA/A5..1.{CHAR_LIST}.1", "file": "statcan/profile_cma.csv", "sdmx": True},
     "profile_pr": {"url": SDMX + f"DF_PR/A5..1.{CHAR_LIST}.1", "file": "statcan/profile_pr.csv", "sdmx": True},
+    # the City View's citizens: occupation, age, commuting, education and immigration
+    "people_csd": {"url": SDMX + f"DF_CSD/A5..1.{PEOPLE_LIST}.1", "file": "statcan/people_csd.csv", "sdmx": True},
+    "people_pr": {"url": SDMX + f"DF_PR/A5..1.{PEOPLE_LIST}.1", "file": "statcan/people_pr.csv", "sdmx": True},
     "profile_da": {"url": SDMX + "DF_DA/A5..1.1.1", "file": "statcan/profile_da.csv", "sdmx": True},
     # StatCan tables
     "gdp_cma": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/36100468-eng.zip", "file": "statcan/36100468-eng.zip"},
@@ -178,12 +194,12 @@ def path(key: str) -> Path:
     return f
 
 
-def sdmx(key: str) -> pd.DataFrame:
-    """Profile CSV → wide table indexed by ALT_GEO_CODE (str), columns = our CHAR names."""
+def sdmx(key: str, chars: dict | None = None) -> pd.DataFrame:
+    """Profile CSV → wide table indexed by ALT_GEO_CODE (str), columns = our CHAR names (or `chars`)."""
     df = pd.read_csv(path(key), dtype={"ALT_GEO_CODE": str, "PROV_TERR": str}, low_memory=False)
     if "PROV_TERR" in df.columns:
         df = df[(df["PROV_TERR"].astype(str).str.zfill(2) == "59") | (df["ALT_GEO_CODE"] == "59")]
-    inv = {v: k for k, v in CHAR.items()}
+    inv = {v: k for k, v in (chars or CHAR).items()}
     df = df[df["CHARACTERISTIC"].isin(inv.keys())]
     w = df.pivot_table(index="ALT_GEO_CODE", columns="CHARACTERISTIC", values="OBS_VALUE", aggfunc="first")
     w.columns = [inv[c] for c in w.columns]
