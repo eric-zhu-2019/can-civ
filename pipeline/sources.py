@@ -89,6 +89,13 @@ FILES: dict[str, dict] = {
     "ne_rivers": {"url": NE + "physical/ne_10m_rivers_lake_centerlines.zip", "file": "ne/ne_10m_rivers_lake_centerlines.zip"},
     "ne_rivers_na": {"url": NE + "physical/ne_10m_rivers_north_america.zip", "file": "ne/ne_10m_rivers_north_america.zip"},
     "ne_land": {"url": NE + "physical/ne_10m_land.zip", "file": "ne/ne_10m_land.zip"},
+    "ne_rail": {"url": NE + "cultural/ne_10m_railroads.zip", "file": "ne/ne_10m_railroads.zip"},
+    "ne_rail_na": {"url": NE + "cultural/ne_10m_railroads_north_america.zip", "file": "ne/ne_10m_railroads_north_america.zip"},
+    "ne_ports": {"url": NE + "cultural/ne_10m_ports.zip", "file": "ne/ne_10m_ports.zip"},
+    # OurAirports (public domain): every airport with its codes, type and position
+    "airports": {"url": "https://davidmegginson.github.io/ourairports-data/airports.csv", "file": "airports/airports.csv"},
+    # StatCan 23-10-0253: passengers enplaned and deplaned at Canadian airports
+    "air_passengers": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/23100253-eng.zip", "file": "statcan/23100253-eng.zip"},
     "ne_roads_na": {"url": NE + "cultural/ne_10m_roads_north_america.zip", "file": "ne/ne_10m_roads_north_america.zip"},
     # NOAA ETOPO 2022, 15 arc-second tiles (named by upper-left corner)
     **{f"etopo_{t}": {"url": ETOPO15.format(t=t), "file": f"etopo/{t}.tif"} for t in
@@ -137,6 +144,9 @@ SOURCES = [
     {"id": "dra", "title": "Digital Road Atlas (DRA) – Master Partially-Attributed Roads", "publisher": "GeoBC",
      "url": "https://catalogue.data.gov.bc.ca/dataset/digital-road-atlas-dra-master-partially-attributed-roads", "license": "Open Government Licence – British Columbia",
      "description": "Freeways, highways and ferry routes in BC, with each segment marked as road, bridge, tunnel or snowshed, plus surface and lane count. Roads outside BC come from Natural Earth."},
+    {"id": "airports", "title": "OurAirports; Air passenger traffic at Canadian airports (23-10-0253)", "publisher": "OurAirports; Statistics Canada",
+     "url": "https://ourairports.com/data/", "license": "Public domain (OurAirports); Statistics Canada Open Licence",
+     "description": "Airport names, codes and positions, with passengers enplaned per airport."},
     {"id": "ghsl", "title": "GHS-BUILT-H: average net building height, 2018 (R2023A, 100 m)", "publisher": "European Commission, Joint Research Centre (GHSL)",
      "url": "https://human-settlement.emergency.copernicus.eu/ghs_buH2023.php", "license": "CC BY 4.0",
      "description": "Measured building heights behind the settlement sprites: each hex's typical tall-building height (90th percentile of built 100 m cells) sets how tall its buildings are drawn, and its built share sets how many."},
