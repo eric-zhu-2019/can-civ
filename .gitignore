@@ -1,0 +1,8 @@
+/target
+/raw
+/pipeline/.venv
+__pycache__/
+node_modules/
+/web/dist
+/web/src/pkg
+.DS_Store

@@ -1,0 +1,49 @@
+# BC Civ
+
+British Columbia drawn like a 4X strategy map: painted hex terrain, cities with yields, lenses and resources, all
+from Canadian public data.
+
+The frontend in `web/` is **[usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy** (MIT), fed with BC data in
+usaciv's data contracts. See `NOTICE.md` and `third_party/usaciv-LICENSE`.
+
+## How BC maps onto usaciv
+
+| usaciv | here |
+|---|---|
+| nation | British Columbia |
+| states | the 29 regional districts (census divisions) |
+| counties | the 751 census subdivisions (municipalities, electoral areas, reserves) |
+| cities | incorporated municipalities of 5,000+ people (2021 Census), one hex each |
+
+The hex grid is usaciv's (pointy-top, odd-r), with hexes of 8 km radius: 16,129 cells, about 5,700 of them BC land.
+The frontend's art is tuned for a radius of 25 map units, so coordinates are written in map units of 0.32 km
+(`units_per_km` in `world.json`).
+
+## Layout
+
+- `web/` — the static site (plain ES modules and Canvas 2D; no build step). Data in `web/data/*.json`.
+- `pipeline/` — Python: `download.py` fetches the sources into `raw/`; `build.py` runs
+  `world.py` (terrain), `people.py` (cities, districts, province) and `extras.py` (lenses, resources, sources).
+- `docs/USACIV_DATA_CONTRACTS.md` — usaciv's data contracts, the spec the pipeline writes to.
+
+## Build and run
+
+```bash
+cd pipeline && uv sync && .venv/bin/python download.py && .venv/bin/python build.py
+```
+
+```bash
+python3 -m http.server 5173 --directory web
+```
+
+## Data sources
+
+Statistics Canada 2021 Census Profile (SDMX API) and GDP by metro (36-10-0468); 2021 census boundaries and the
+1:125,000 coastline from the BC Data Catalogue; NOAA ETOPO 2022; NRCan 2020 Land Cover of Canada; BC Freshwater
+Atlas lakes; Natural Earth; NRCan/NACEI power plants; BC MINFILE; BC timber mills; BC Energy Regulator wells.
+Each is listed in the in-app Almanac.
+
+## Not yet adapted from usaciv
+
+Roads, railways, ports and airports; the City View's citizens and districts; military, wonders and trade layers;
+and a good deal of wording that still says "state", "county" or names U.S. sources.
