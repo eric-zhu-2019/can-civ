@@ -1,6 +1,12 @@
 {
-  // Static hosting for the site in web/ (no build step). Deploy: wrangler deploy
+  // Static site in web/ (no build step), served at https://j3ai.dev/canciv/ by worker/index.js, which strips the
+  // /canciv prefix. Deploy: wrangler deploy
   "name": "bc-civ",
+  "main": "worker/index.js",
   "compatibility_date": "2026-10-19",
-  "assets": { "directory": "./web" }
+  "assets": { "directory": "./web", "binding": "ASSETS", "run_worker_first": ["/"] }, // "/" goes to the Worker for the j3ai.dev root redirect
+  "workers_dev": true,
+  // j3ai.dev has a proxied placeholder record (A @ 192.0.2.1) so requests reach Cloudflare; this route sends
+  // /canciv and everything under it to the Worker, and the root, which redirects to /canciv/.
+  "routes": [{ "pattern": "j3ai.dev/canciv*", "zone_name": "j3ai.dev" }, { "pattern": "j3ai.dev/", "zone_name": "j3ai.dev" }]
 }
