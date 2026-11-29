@@ -203,7 +203,7 @@ export async function mount(ctx) {
     // quick presets
     const presets = document.createElement("span");
     presets.className = "adv-presets";
-    const P = st.level === "counties" ? [["population", "≥", 1e5, "100K+ people"]] : [["population", "≥", 1e6, "1M+ people"], ["population", "≥", 2.5e5, "250K+"]];
+    const P = st.level === "counties" ? [["population", "≥", 1e4, "10K+ people"]] : [["population", "≥", 1e5, "100K+ people"], ["population", "≥", 2.5e4, "25K+"]];
     presets.innerHTML = P.map((p, i) => `<button type="button" class="adv-mini" data-preset="${i}">${esc(p[3])}</button>`).join("");
     presets.addEventListener("click", (e) => {
       const i = e.target.closest("[data-preset]")?.dataset.preset;
@@ -352,11 +352,10 @@ export async function mount(ctx) {
     if (!lensFields.length) lensRow.innerHTML = `<span class="adv-note">No map lens for these columns: hover and brush to see places on the map.</span>`;
     fieldInfo.innerHTML = [fx, fy, fs, fc].filter((f, i, a) => f && a.indexOf(f) === i).map((f) => `<p><b>${esc(f.label)}</b>${f.unit ? ` <span class="sub">${esc(f.unit)}</span>` : ""}: ${esc(f.description || "")}</p>`).join("");
     const srcIds = [fx, fy, fs, fc].filter(Boolean).map((f) => f.source).filter(Boolean);
-    srcEl.innerHTML = sourcesHtml(data, [...srcIds, st.level === "counties" ? "acs_5yr" : "acs_1yr"], [
-      "Columns marked ≈ are population-weighted means of county values: a fair guide, not the true median of the area.",
-      `Metro and state data are ${esc(data.vintage)}; county data are ${esc(data.countyVintage)}. GDP is BEA, counted where the work is done; jobs are counted where people live.`,
-      "Alaska and Hawaii are not on the map, so they are not in the tables.",
-      ...(st.level === "counties" && data.countiesOffMap ? [`${int(data.countiesOffMap)} small counties are smaller than one hex: they are in the table and chart but cannot be outlined on the map.`] : []),
+    srcEl.innerHTML = sourcesHtml(data, [...srcIds, "census_profile"], [
+      "Columns marked ≈ are population-weighted means of census-subdivision values: a fair guide, not the true median of the area.",
+      `All figures are ${esc(data.vintage)} unless a column says otherwise. GDP for cities and districts is an estimate (a share of their metro's or of BC's GDP by labour force); jobs are counted where people live.`,
+      ...(st.level === "counties" && data.countiesOffMap ? [`${int(data.countiesOffMap)} small subdivisions (mostly reserves) are smaller than one hex: they are in the table and chart but cannot be outlined on the map.`] : []),
     ]);
   }
 

@@ -13,7 +13,7 @@ const KIND = {
   university: { label: "Universities", color: "#4a86d6" },
   landmark: { label: "Landmarks", color: "#e0b54c" },
 };
-const RULE_TITLE = { national_park: "National parks", park_unit: "Other park units", research_university: "Research universities", landmark: "Landmarks" };
+const RULE_TITLE = { national_park: "National parks", park_unit: "Largest provincial parks", research_university: "Research universities", landmark: "Landmarks" };
 const DIS_COLOR = { hurricane: "#4f9ad6", flood: "#2fa4b8", fire: "#e8774a", severe_storm: "#9a7bc9", winter: "#c9dcef", other: "#9a9aa8" };
 
 export async function mount(ctx) {
@@ -36,12 +36,11 @@ export async function mount(ctx) {
   const tileEl = mk("div");
   el.appendChild(tileEl);
   const drawTiles = (dis) => {
+    const byRule = (...ids) => wonders.filter((w) => ids.includes(w.rule)).length;
     tileEl.innerHTML = tiles([
-      { label: "Wonders", value: int(wonders.length), sub: (() => { const byRule = (...ids) => wonders.filter((w) => ids.includes(w.rule)).length; return `${byRule("national_park", "park_unit")} park units · ${byRule("research_university")} universities · ${byRule("landmark")} landmarks`; })() },
-      { label: "Park visits", value: count3(won?.national?.park_visits), sub: `all NPS units, ${won?.national?.park_visits_year || ""}` },
-      dis?.noaa?.national
-        ? { label: "$1B+ disasters", value: int(dis.noaa.national.events), sub: `${dis.noaa.years?.join("–") || ""} · ${money(dis.noaa.national.cost_usd)}` }
-        : { label: "Adherents ≈", value: fin(adherents) ? `${adherents.toFixed(0)} / 100` : "–", sub: "residents, 2020 congregations" },
+      { label: "Wonders", value: int(wonders.length), sub: `${byRule("national_park", "park_unit")} parks · ${byRule("research_university")} universities · ${byRule("landmark")} landmarks` },
+      { label: "National park visits", value: count3(won?.national?.park_visits), sub: `Parks Canada, ${won?.national?.park_visits_year ? `${won.national.park_visits_year - 1}–${String(won.national.park_visits_year).slice(2)}` : ""}` },
+      { label: "With a religion", value: fin(adherents) ? `${adherents.toFixed(0)} / 100` : "–", sub: "residents, 2021 Census" },
     ]);
   };
   drawTiles(null);
@@ -69,7 +68,7 @@ export async function mount(ctx) {
     onClick: (b) => flyTo(b.it),
   });
   if (won && wonders.length) {
-    const wBody = section(el, { title: "Wonders", kicker: "Each chosen by a published rule", note: "Hover a wonder to find it on the map; click to fly there. Parks are ranked by recreation visits, universities by research spending; landmarks are a hand-picked list." });
+    const wBody = section(el, { title: "Wonders", kicker: "Each chosen by a published rule", note: "Hover a wonder to find it on the map; click to fly there. National parks are ranked by visits, provincial parks by area; universities and landmarks are listed alphabetically." });
     let kind = "all";
     segmented(wBody, {
       label: "Kind", value: kind,
@@ -88,7 +87,7 @@ export async function mount(ctx) {
         wHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">${esc(RULE_TITLE[rule.id] || rule.id)}</h4><p class="adv-note adv-rule">${esc(rule.text)}</p>`);
         const host = mk("div");
         wHost.appendChild(host);
-        const val = (w) => (w.kind === "university" ? w.metrics?.rd_usd : w.kind === "natural" ? w.metrics?.visits : null);
+        const val = (w) => (w.kind === "university" ? w.metrics?.rd_usd : w.metrics?.visits ?? w.metrics?.area_km2 ?? null);
         wonderBars.push(barList(host, {
           rank: !rule.curated, compact: true, ariaLabel: RULE_TITLE[rule.id] || rule.id,
           rows: list.map((w) => ({ key: w.key, label: w.short || w.name, full: w.name, sub: w.state, value: val(w), text: metricText(w), color: KIND[w.kind]?.color })),
@@ -117,7 +116,7 @@ export async function mount(ctx) {
   // --- faith ----------------------------------------------------------------------------------------------------
   let faithStates = null;
   if (counties && lensTrad) {
-    const fBody = section(el, { title: "Faith", kicker: "2020 U.S. Religion Census" });
+    const fBody = section(el, { title: "Faith", kicker: "2021 Census" });
     fBody.insertAdjacentHTML("beforeend", `<p class="adv-callout adv-caveat">${esc(lensTrad.note || lensFaith?.note || "")}</p>`);
     const cats = lensTrad.categories || [];
     const catByName = new Map(cats.map((c) => [c.name, c]));
@@ -126,7 +125,7 @@ export async function mount(ctx) {
       const c = catByName.get(r.v.faith_tradition);
       if (c && fin(r.v.population)) popBy.set(c.id, (popBy.get(c.id) || 0) + r.v.population);
     }
-    fBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Residents of counties where each tradition is the largest</h4>`);
+    fBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Residents of census subdivisions where each group is the largest religion</h4>`);
     const tradRows = (id) => counties.rows.filter((r) => catByName.get(r.v.faith_tradition)?.id === id);
     shareBar(fBody, {
       parts: cats.map((c) => ({ key: c.id, label: c.name, value: popBy.get(c.id) || 0, color: c.color, text: `${count3(popBy.get(c.id) || 0)} people` })),
@@ -137,7 +136,7 @@ export async function mount(ctx) {
     let order = "most";
     const sRow = mk("div", "adv-row");
     fBody.appendChild(sRow);
-    sRow.insertAdjacentHTML("beforeend", `<span class="adv-note" style="margin:0">States by adherents per 100 residents ≈</span>`);
+    sRow.insertAdjacentHTML("beforeend", `<span class="adv-note" style="margin:0">Regional districts by residents with a religion, per 100 ≈</span>`);
     segmented(sRow, { label: "Order", value: order, options: [{ value: "most", label: "Most" }, { value: "fewest", label: "Fewest" }], onChange: (v) => { order = v; drawFaith(); } });
     const sHost = mk("div");
     fBody.appendChild(sHost);
@@ -146,14 +145,14 @@ export async function mount(ctx) {
       sHost.innerHTML = "";
       const list = stLevel.rows.filter((r) => fin(r.v.faith)).sort((a, b) => (order === "most" ? b.v.faith - a.v.faith : a.v.faith - b.v.faith)).slice(0, 10);
       faithStates = barList(sHost, {
-        rank: true, compact: true, max: 100, ariaLabel: "States by adherents per 100 residents",
+        rank: true, compact: true, max: 100, ariaLabel: "Regional districts by residents with a religion",
         rows: list.map((r) => ({ key: r.key, label: r.name, value: Math.min(100, r.v.faith), text: r.v.faith.toFixed(0), color: fColor(r.v.faith) })),
         onHover: (x) => link.hover(x ? rowsHighlight(stLevel, [stLevel.byKey.get(x.key)], { dim: true }) : null),
         onClick: (x) => { picker.set("faith"); stLevel.focus(stLevel.byKey.get(x.key)); },
       });
     }
     drawFaith();
-    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">State figures are population-weighted means of county rates (≈). Adherents are counted where congregations meet, so a county can pass 100.</p>`);
+    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">District figures are population-weighted means of census-subdivision rates (≈).</p>`);
   }
 
   // --- amenities ------------------------------------------------------------------------------------------------
@@ -186,18 +185,16 @@ export async function mount(ctx) {
   }
 
   // --- disasters (lazy) -----------------------------------------------------------------------------------------
-  const dSec = section(el, { title: "Disasters", kicker: "FEMA declarations · NOAA billion-dollar events" });
-  dSec.innerHTML = `<p class="adv-loading">Reading the disaster records…</p>`;
+  // BC has no disaster records here: the section only appears if disasters.json exists.
+  const dSec = mk("div");
+  el.appendChild(dSec);
   const srcEl = mk("div");
   el.appendChild(srcEl);
   const drawSources = (dis) => {
-    srcEl.innerHTML = sourcesHtml(data, [...(won?.sources || []), "usrc_2020", "cdc_places", ...(dis?.sources || ["fema_declarations", "noaa_billions"])], [
-      `Faith: ${esc(lensFaith?.note || "counts adherents of congregations where they worship, not residents' beliefs.")}`,
-      `Amenities: ${esc(lensAmen?.note || "model-based estimates, not a happiness survey.")}`,
-      "A FEMA declaration is an administrative act that unlocks federal aid, not a measure of damage; Connecticut's planning regions count a disaster declared for any old county they overlap, which can overstate them.",
-      "NOAA billion-dollar events span several states: a state's cost is its share of the events that touched it, and state figures must not be added up.",
-      "Park visits are counted differently by unit type, so parks are ranked only within their own rule. Landmarks are an editorial choice.",
-      "University R&D includes medical schools; a few universities report together with their medical centre.",
+    srcEl.innerHTML = sourcesHtml(data, [...(won?.sources || []), "census_profile"], [
+      `Faith: ${esc(lensFaith?.note || "the census asks each person's religious affiliation, not attendance or belief.")}`,
+      "Wonders are chosen by the rules shown with each list. National park visits are Parks Canada's attendance counts; BC Parks publishes no open attendance table, so provincial parks are ranked by area. Landmarks are an editorial choice.",
+      "There is no BC data here for usaciv's wellbeing index or disaster records.",
     ]);
   };
   drawSources(null);
@@ -205,8 +202,7 @@ export async function mount(ctx) {
   // The disaster records arrive after the rest of the dashboard is up (the view may be gone by then).
   disastersP.then((dis) => {
     if (!active()) return;
-    if (!dis) dSec.innerHTML = `<p class="adv-empty">disasters.json is not built.</p>`;
-    else drawDisasters(dis);
+    if (dis) drawDisasters(dis);
     drawTiles(dis);
     drawSources(dis);
   });
@@ -342,8 +338,9 @@ export async function mount(ctx) {
 
 function metricText(w) {
   const m = w.metrics || {};
-  if (w.kind === "university") return fin(m.rd_usd) ? `${money(m.rd_usd)} R&D` : "–";
-  if (w.kind === "natural") return fin(m.visits) ? `${count3(m.visits)} visits` : "–";
+  if (w.kind === "university") return fin(m.rd_usd) ? `${money(m.rd_usd)} R&D` : "research university";
+  if (fin(m.visits)) return `${count3(m.visits)} visits`;
+  if (fin(m.area_km2)) return `${count3(m.area_km2)} km²`;
   if (fin(m.visits)) return `${count3(m.visits)} visits`;
   return fin(m.designated) ? `landmark since ${m.designated}` : "landmark";
 }

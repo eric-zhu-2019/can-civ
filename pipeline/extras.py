@@ -228,7 +228,7 @@ def build():
     used = {"census_profile": "Cities, regional districts, the province and the people lenses", "census_boundaries": "Regional districts and census subdivisions on the hexes",
             "bc_coast": "Land and sea", "gdp_cma": "Gold (GDP)", "etopo": "Elevation, hills and mountains, sea depth", "landcover": "Land cover and the land lenses",
             "natural_earth": "Neighbouring land and rivers", "nacei": "Power plants", "minfile": "Mines", "mills": "Sawmills and pulp mills",
-            "bcer_wells": "Gas fields", "fwa": "Lakes", "dra": "Roads", "airports": "Airports"}
+            "bcer_wells": "Gas fields", "fwa": "Lakes", "dra": "Roads", "airports": "Airports", "parks": "Wonders: parks"}
     write_json("sources", [{"id": s["id"], "title": s["title"], "publisher": s["publisher"], "homepage": s["url"], "license": s["license"],
                             "description": s["description"], "used_for": used[s["id"]], "vintage": "", "files": []}
                            for s in S.SOURCES if s["id"] in used])

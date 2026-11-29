@@ -7,8 +7,8 @@ import { createScatter } from "../core/scatter.js";
 import { section, tiles, segmented, lensButton, sourcesHtml, topBy, frameBtn } from "../core/view.js";
 import { rowsHighlight } from "../core/data.js";
 
-const METRO_MIN = 250000;
-const BIG_METRO = 500000;
+const METRO_MIN = 20000;
+const BIG_METRO = 50000;
 
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
@@ -17,17 +17,17 @@ export function mount(ctx) {
 
   el.insertAdjacentHTML("beforeend", tiles([
     { label: "Median income", value: dollars(n.median_income), sub: "per household" },
-    { label: "Median home", value: money(n.home_value), sub: `${(n.home_value / n.median_income).toFixed(1)}× income` },
+    { label: "Average home", value: money(n.home_value), sub: `${(n.home_value / n.median_income).toFixed(1)}× income` },
     { label: "Unemployment", value: pct(n.unemployment), sub: data.vintage },
   ]));
 
   // --- income vs home value -------------------------------------------------------------------------------------
-  const aBody = section(el, { title: "What a home costs", note: "Median home value against median household income. The dashed lines mark 3, 5 and 8 years of income: above them, homes are harder to afford. Drag a rectangle to select places; hover the map to find one here." });
+  const aBody = section(el, { title: "What a home costs", note: "Average home value against median household income. The dashed lines mark 3, 5 and 8 years of income: above them, homes are harder to afford. Drag a rectangle to select places; hover the map to find one here." });
   const aCtl = document.createElement("div");
   aCtl.className = "adv-row";
   aBody.appendChild(aCtl);
   let level = counties ? "counties" : "metros";
-  segmented(aCtl, { label: "Places", value: level, options: [...(counties ? [{ value: "counties", label: "Counties" }] : []), { value: "metros", label: "Metros" }], onChange: (v) => { level = v; drawAfford(); } });
+  segmented(aCtl, { label: "Places", value: level, options: [...(counties ? [{ value: "counties", label: "Subdivisions" }] : []), { value: "metros", label: "Cities" }], onChange: (v) => { level = v; drawAfford(); } });
   for (const [id, label] of [["income", "Income lens"], ["home", "Home value lens"]]) {
     const b = lensButton(app, id, label);
     if (b) aCtl.appendChild(b);
@@ -86,7 +86,7 @@ export function mount(ctx) {
   // --- poverty --------------------------------------------------------------------------------------------------
   let povHist = null;
   if (counties) {
-    const pBody = section(el, { title: "Poverty", note: "Counties by the share of people below the official poverty line. Hover a bar to outline those counties; the table lists them all." });
+    const pBody = section(el, { title: "Low income", note: "Census subdivisions by the share of residents in low income (LIM-AT). Hover a bar to outline those subdivisions; the table lists them all." });
     const pCtl = document.createElement("div");
     pCtl.className = "adv-row";
     pBody.appendChild(pCtl);
@@ -103,13 +103,13 @@ export function mount(ctx) {
       values: counties.rows.map((r) => ({ key: r.key, v: r.v.poverty, w: r.v.population })), bins: 30, domain: [0, 0.45], height: 120,
       fmt: (v) => fmtShort("pct", v), unitLabel: "counties", label: "Histogram of county poverty rates",
       colorOf: (_, t) => colorScale({ type: "seq", domain: [0, 1], ramp: RAMPS.heat })(t),
-      markers: fin(usPov) ? [{ v: usPov, label: `Lower 48 ${pct(usPov)}` }] : [],
+      markers: fin(usPov) ? [{ v: usPov, label: `BC ${pct(usPov)}` }] : [],
       onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
     });
     const povTable = createTable(pBody, {
-      caption: "County poverty rates", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.poverty)), search: "Search counties",
+      caption: "Low income by census subdivision", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.poverty)), search: "Search subdivisions",
       columns: [
-        { key: "name", label: "County", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+        { key: "name", label: "Subdivision", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
         { key: "population", label: "People", value: (r) => r.v.population, text: (r) => count3(r.v.population) },
         { key: "poverty", label: "Poverty", value: (r) => r.v.poverty, text: (r) => pct(r.v.poverty), bar: { max: 0.5, color: "rgba(232,119,74,.4)" } },
         { key: "income", label: "Income", value: (r) => r.v.income, text: (r) => money(r.v.income) },
@@ -121,23 +121,11 @@ export function mount(ctx) {
     ctx.cleanup(() => povTable.destroy());
   }
 
-  // --- rent -----------------------------------------------------------------------------------------------------
-  const rBody = section(el, { title: "Rent burden by metro", note: `Median rent × 12 ÷ median household income, for metros of ${count3(METRO_MIN)}+ people. A ratio of two medians: renters usually earn less than the median household, so their real burden is higher.` });
-  const rentRows = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: `${dollars(x.r.v.median_rent)}/mo`, value: x.v, text: pct(x.v), row: x.r }));
-  const rOpts = { onHover: (r) => link.hover(r ? rowsHighlight(metros, [r.row]) : null), onClick: (r) => metros.focus(r.row) };
-  const hi = topBy(metros.rows, (r) => r.v.rent_burden, { n: 10, min: METRO_MIN });
-  const lo = topBy(metros.rows, (r) => r.v.rent_burden, { n: 5, min: METRO_MIN, asc: true });
-  const rmax = Math.max(...hi.map((x) => x.v));
-  rBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Heaviest</h4>`);
-  barList(rBody, { ...rOpts, rows: rentRows(hi), max: rmax, ariaLabel: "Heaviest rent burden" });
-  rBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Lightest</h4>`);
-  barList(rBody, { ...rOpts, rows: rentRows(lo), max: rmax, ariaLabel: "Lightest rent burden" });
-
   // --- unemployment ---------------------------------------------------------------------------------------------
-  const uBody = section(el, { title: "Unemployment", note: `Unemployed ÷ civilian labour force (${esc(data.vintage)}). Metros of ${count3(BIG_METRO)}+ people.` });
+  const uBody = section(el, { title: "Unemployment", note: `Unemployed ÷ civilian labour force (${esc(data.vintage)}). Cities of ${count3(BIG_METRO)}+ people.` });
   const uHost = document.createElement("div");
   let uLevel = "states";
-  segmented(uBody, { label: "Areas", value: uLevel, options: [{ value: "states", label: "States" }, { value: "metros", label: "Large metros" }], onChange: (v) => { uLevel = v; drawU(); } });
+  segmented(uBody, { label: "Areas", value: uLevel, options: [{ value: "states", label: "Districts" }, { value: "metros", label: "Large cities" }], onChange: (v) => { uLevel = v; drawU(); } });
   uBody.appendChild(uHost);
   function drawU() {
     uHost.innerHTML = "";
@@ -155,12 +143,11 @@ export function mount(ctx) {
   }
   drawU();
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["acs_1yr", "acs_5yr"], [
-    `Metro and state figures are ${esc(data.vintage)}; county figures are ${esc(data.countyVintage)} (five years pooled) and run lower in fast-rising markets.`,
-    "Home values are owners' own estimates of what their home would sell for (ACS), not sale prices.",
-    "Rent ÷ income compares two medians from different households; it is a rough guide, not the share of renters who are cost-burdened.",
-    "Poverty uses the official federal thresholds, which are the same everywhere and do not adjust for local living costs.",
-    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest counties are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["census_profile"], [
+    `All figures are ${esc(data.vintage)}: incomes are for 2020 and include pandemic benefits.`,
+    "Home values are owners' own estimates of what their home would sell for (2021 Census), averaged, not sale prices.",
+    "Low income is the Low-income measure, after tax (LIM-AT): half the median household income, adjusted for household size. It is the same everywhere and does not adjust for local living costs.",
+    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest subdivisions (mostly reserves) are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
   ]));
 
   return {

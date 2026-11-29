@@ -54,6 +54,15 @@ PEOPLE = {
 }
 PEOPLE_LIST = "+".join(str(v) for v in sorted(set(PEOPLE.values())))
 
+# Census Profile characteristics behind the census-subdivision table and its lenses (SDMX codes).
+EXTRA = {
+    "lim_at": 331,
+    "commute_dur_total": 2611, "dur_lt15": 2612, "dur_15_29": 2613, "dur_30_44": 2614, "dur_45_59": 2615, "dur_60": 2616,
+    "rel_total": 1935, "buddhist": 1936, "christian": 1937, "catholic": 1942, "orthodox": 1943, "lds": 1945, "jw": 1944,
+    "hindu": 1953, "jewish": 1954, "muslim": 1955, "sikh": 1956, "indigenous_spirit": 1957, "other_rel": 1958, "no_religion": 1959,
+}
+EXTRA_LIST = "+".join(str(v) for v in sorted(set(EXTRA.values())))
+
 GHSL = ("https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_H_GLOBE_R2023A/GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100/"
         "V1-0/tiles/GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100_V1_0_{t}.zip")
 GHSL_TILES = ["R3_C8", "R3_C9", "R3_C10", "R3_C11", "R4_C8", "R4_C9", "R4_C10"]
@@ -84,6 +93,11 @@ FILES: dict[str, dict] = {
                   "parts": ["AREA_HA >= 100"]},
     "fwa_rivers": {"url": WFS + "WHSE_BASEMAPPING.FWA_RIVERS_POLY&propertyName=GNIS_NAME_1,AREA_HA,GEOMETRY", "file": "wfs/fwa_rivers.geojson",
                    "parts": ["AREA_HA >= 10"]},
+    "national_parks": {"url": WFS + "WHSE_ADMIN_BOUNDARIES.CLAB_NATIONAL_PARKS", "file": "wfs/national_parks.geojson"},
+    "provincial_parks": {"url": WFS + "WHSE_TANTALIS.TA_PARK_ECORES_PA_SVW&propertyName=PROTECTED_LANDS_NAME,PROTECTED_LANDS_DESIGNATION,ESTABLISHMENT_DATE,OFFICIAL_AREA_HA,SHAPE",
+                         "file": "wfs/provincial_parks.geojson"},
+    "parks_attendance": {"url": "https://open.canada.ca/data/dataset/59fb63af-67ae-4495-9c05-d121360aaeb4/resource/35f76db5-3080-4b99-a343-884c221c9487/download/parks-canada-attendance-2024_25.csv",
+                         "file": "parks/attendance-2024_25.csv"},
     "gas_fields": {"url": WFS + "WHSE_MINERAL_TENURE.OG_OIL_AND_GAS_FIELDS_SP", "file": "wfs/gas_fields.geojson"},
     # StatCan Census Profile 2021, SDMX CSV
     "profile_csd": {"url": SDMX + f"DF_CSD/A5..1.{CHAR_LIST}.1", "file": "statcan/profile_csd.csv", "sdmx": True},
@@ -93,6 +107,9 @@ FILES: dict[str, dict] = {
     # the City View's citizens: occupation, age, commuting, education and immigration
     "people_csd": {"url": SDMX + f"DF_CSD/A5..1.{PEOPLE_LIST}.1", "file": "statcan/people_csd.csv", "sdmx": True},
     "people_pr": {"url": SDMX + f"DF_PR/A5..1.{PEOPLE_LIST}.1", "file": "statcan/people_pr.csv", "sdmx": True},
+    "extra_csd": {"url": SDMX + f"DF_CSD/A5..1.{EXTRA_LIST}.1", "file": "statcan/extra_csd.csv", "sdmx": True},
+    "extra_cd": {"url": SDMX + f"DF_CD/A5..1.{EXTRA_LIST}.1", "file": "statcan/extra_cd.csv", "sdmx": True},
+    "extra_pr": {"url": SDMX + f"DF_PR/A5..1.{EXTRA_LIST}.1", "file": "statcan/extra_pr.csv", "sdmx": True},
     "profile_da": {"url": SDMX + "DF_DA/A5..1.1.1", "file": "statcan/profile_da.csv", "sdmx": True},
     # StatCan tables
     "gdp_cma": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/36100468-eng.zip", "file": "statcan/36100468-eng.zip"},
@@ -157,6 +174,9 @@ SOURCES = [
     {"id": "fwa", "title": "Freshwater Atlas: lakes and rivers (polygons)", "publisher": "GeoBC",
      "url": "https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-lakes", "license": "Open Government Licence – British Columbia",
      "description": "True shapes of BC lakes of 1 km² or more and of the wide river channels (Fraser, Columbia, Skeena, Peace and others), drawn as water."},
+    {"id": "parks", "title": "National parks (CLAB) and provincial parks; Parks Canada attendance 2024–25", "publisher": "Natural Resources Canada / BC Parks via BC Data Catalogue; Parks Canada",
+     "url": "https://open.canada.ca/data/en/dataset/59fb63af-67ae-4495-9c05-d121360aaeb4", "license": "Open Government Licence – Canada; Open Government Licence – British Columbia",
+     "description": "Park boundaries for the wonders, and visitor counts for Parks Canada's places in BC."},
     {"id": "dra", "title": "Digital Road Atlas (DRA) – Master Partially-Attributed Roads", "publisher": "GeoBC",
      "url": "https://catalogue.data.gov.bc.ca/dataset/digital-road-atlas-dra-master-partially-attributed-roads", "license": "Open Government Licence – British Columbia",
      "description": "Freeways, highways and ferry routes in BC, with each segment marked as road, bridge, tunnel or snowshed, plus surface and lane count. Roads outside BC come from Natural Earth."},

@@ -36,6 +36,10 @@ export const WONDER_MOTIF_BY_ID = {
   "nps-STLI": "statue", "nhl-66000808": "mission", "nhl-84003872": "gantry", "nhl-66000899": "mound",
   "nhl-66000496": "adobe", "nhl-87002652": "ballpark", "nps-INDE": "brickhall", "nhl-66000826": "rotunda",
   "nps-MORU": "carved", "nhl-66000377": "quarter", "nps-WRBR": "flight", "nps-GOSP": "spike",
+  // British Columbia (ids from pipeline/wonders.py)
+  "pc-PRIM": "coast", "pc-GULF": "coast", "pc-GWAI": "forest", "pc-GLRE": "peak", "pc-YOHO": "peak", "pc-KOOT": "canyon",
+  "bcp-1": "peak", "bcp-2": "peak", "bcp-3": "forest", "bcp-4": "peak", "bcp-5": "forest", "bcp-6": "peak", "bcp-7": "peak", "bcp-8": "canyon",
+  "lm-PARL": "rotunda", "lm-SGAN": "memorial", "lm-STAN": "forest", "lm-BUTC": "forest",
 };
 const UNI_MOTIFS = ["hall", "redhall", "spire"];
 

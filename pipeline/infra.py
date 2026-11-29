@@ -142,8 +142,8 @@ def passengers():
     for geo, grp in d.groupby("GEO"):
         grp = grp.sort_values("REF_DATE")
         last = grp.iloc[-1]
-        prev = grp.iloc[-2] if len(grp) > 1 else None
-        out[norm(geo.split(",")[0])] = (int(last["VALUE"]), int(last["REF_DATE"]), int(prev["VALUE"]) if prev is not None else None)
+        prev = grp[grp["REF_DATE"] == last["REF_DATE"] - 1]  # only the year just before, so the change is year on year
+        out[norm(geo.split(",")[0])] = (int(last["VALUE"]), int(last["REF_DATE"]), int(prev["VALUE"].iloc[0]) if len(prev) else None)
     return out
 
 
