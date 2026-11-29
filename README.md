@@ -47,8 +47,8 @@ uses relative URLs only, so it runs under any path that ends in a slash.
 wrangler deploy
 ```
 
-Live at https://j3ai.dev/canciv (route `j3ai.dev/canciv*` in `wrangler.jsonc`; the zone has a proxied placeholder
-records `A @` and `A www`, both `192.0.2.1`, so requests reach Cloudflare) and at https://bc-civ.ezhu5121.workers.dev.
+Live at https://j3ai.dev/canciv/ (route `j3ai.dev/canciv*` in `wrangler.jsonc`; the zone has proxied placeholder
+records `A @` and `A www`, both `192.0.2.1`, so requests reach Cloudflare).
 
 ## Data sources
 
