@@ -79,7 +79,16 @@ def main(keys):
             continue
         print(f"download {key} → {dest.relative_to(RAW)}")
         t = time.time()
-        if spec.get("parts"):
+        if spec.get("overpass"):
+            for k in range(4):  # Overpass is busy at times (429 / 502 / 504)
+                r = requests.post(spec["url"], data={"data": spec["overpass"]}, headers=UA, timeout=600)
+                if r.ok:
+                    break
+                print(f"    retry {k + 1}: HTTP {r.status_code}")
+                time.sleep(20 * (k + 1))
+            r.raise_for_status()
+            dest.write_bytes(r.content)
+        elif spec.get("parts"):
             fetch_wfs_parts(spec["url"], dest, spec["parts"])
         elif spec.get("pages"):
             fetch_wfs_paged(spec["url"], dest, spec["pages"])

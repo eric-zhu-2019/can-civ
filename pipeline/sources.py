@@ -140,6 +140,17 @@ FILES: dict[str, dict] = {
     "plants_all": {"url": NACEI.format(layer=15), "file": "nacei/all_ge100mw.geojson"},
 }
 
+# Defence: OpenStreetMap military land in BC (Overpass, with geometry) and the 2021 Census military-experience tables
+OSM_MILITARY = ('[out:json][timeout:240];area["ISO3166-2"="CA-BC"][admin_level=4]->.bc;'
+                '(way["landuse"="military"](area.bc);relation["landuse"="military"](area.bc);'
+                'way["military"~"^(base|naval_base|airfield|range|training_area|danger_area)$"](area.bc);'
+                'relation["military"~"^(base|naval_base|airfield|range|training_area|danger_area)$"](area.bc););out geom;')
+FILES.update({
+    "osm_military": {"overpass": OSM_MILITARY, "url": "https://overpass-api.de/api/interpreter", "file": "defence/osm_military.json"},
+    "caf_serving": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/98100141-eng.zip", "file": "defence/98100141-eng.zip"},
+    "caf_veterans": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/98100142-eng.zip", "file": "defence/98100142-eng.zip"},
+})
+
 # Read remotely (cloud-optimised GeoTIFF, only the BC window at a reduced level is fetched).
 LANDCOVER_URL = "https://datacube-prod-data-public.s3.ca-central-1.amazonaws.com/store/land/landcover/landcover-2020-classification.tif"
 
@@ -195,6 +206,12 @@ SOURCES = [
     {"id": "mills", "title": "Major primary timber processing facilities", "publisher": "BC Ministry of Forests",
      "url": "https://catalogue.data.gov.bc.ca/", "license": "Open Government Licence – British Columbia",
      "description": "Operating sawmills, pulp and paper mills, pellet, plywood, veneer and OSB plants with capacities."},
+    {"id": "osm_military", "title": "OpenStreetMap: military land in British Columbia", "publisher": "© OpenStreetMap contributors",
+     "url": "https://www.openstreetmap.org/copyright", "license": "Open Database License (ODbL)",
+     "description": "Mapped boundaries of Department of National Defence land (landuse=military and military=* areas): bases and their parcels, armouries, training areas and ranges. Community-mapped, not an official inventory."},
+    {"id": "caf_census", "title": "Canadian military experience, 2021 Census (98-10-0141 and 98-10-0142)", "publisher": "Statistics Canada",
+     "url": "https://www150.statcan.gc.ca/n1/en/subjects/society_and_community/canadian_military_experience", "license": "Statistics Canada Open Licence",
+     "description": "Currently serving members (Regular Force and Primary Reserve) and Veterans aged 17 and over in private households, for BC and its CMAs and CAs, counted where they live."},
     {"id": "bcer_wells", "title": "Oil and gas well surface locations", "publisher": "BC Energy Regulator",
      "url": "https://catalogue.data.gov.bc.ca/", "license": "Open Government Licence – British Columbia",
      "description": "Active producing gas and oil wells, grouped into gas-field hexes."},

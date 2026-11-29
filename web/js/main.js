@@ -35,10 +35,10 @@ async function loadJSON(name, optional = false) {
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
 // others only when something asks for them (app.loadData(name)). A missing file (404) loads as null.
-const EAGER_DATA = ["infrastructure", "wonders"];
+const EAGER_DATA = ["infrastructure", "military", "wonders"];
 // Data files the BC build does not produce (no open BC data for them): load as null without a request, so the
 // console shows no 404s. Their layers and panels stay hidden, as for any missing file.
-const ABSENT_DATA = new Set(["military", "trade"]);
+const ABSENT_DATA = new Set(["trade"]);
 const DATA_NAME = /^[a-z0-9_-]+$/;
 
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.

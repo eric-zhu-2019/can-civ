@@ -135,7 +135,7 @@ function districtCard(d, row, ddata, mil) {
     const inst = installationsById(mil);
     const names = (mc.installations || []).map((i) => inst.get(i)?.name).filter(Boolean);
     milHtml = `<div class="cv-dc-mil">
-      <p><b>${esc(d.tierLabel)}</b>${mc.naval ? " (naval)" : ""}: ${int(mc.armed_forces)} residents in the armed forces, ${pct(mc.share, mc.share < 0.01 ? 2 : 1)} of people 16 and over.</p>
+      <p><b>${esc(d.tierLabel)}</b>${mc.naval ? " (naval)" : ""}: ${int(mc.armed_forces)} serving members live in the metro area, ${pct(mc.share, mc.share < 0.01 ? 2 : 1)} of residents 17 and over (2021 Census).</p>
       ${names.length ? `<p class="cv-dc-inst">${names.slice(0, 5).map((n) => `<span>${esc(n)}</span>`).join("")}${
         mc.installation_count > Math.min(5, names.length) ? `<small>+${mc.installation_count - Math.min(5, names.length)} more</small>` : ""}</p>` : ""}
     </div>`;

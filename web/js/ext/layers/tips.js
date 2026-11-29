@@ -50,7 +50,7 @@ export const tips = {
   },
   fort(f, m) {
     const comp = m.data.military?.components?.find((c) => c.id === f.component);
-    const name = comp?.name || FORT_KINDS[fortKind(f.component)]?.name || "Defense site";
+    const name = comp?.name || FORT_KINDS[fortKind(f.component)]?.name || "Defence site";
     const tier = { major: "Major installation", base: "Base", site: "Site" }[f.tier] || "";
     const status = { act: "", semi: " · semi-active", care: " · caretaker status" }[f.status] ?? "";
     const lines = [
@@ -58,7 +58,7 @@ export const tips = {
       `${esc(name)}${f.joint ? " · joint base" : ""} · ${esc(tier)}${esc(status)}`,
     ];
     if (f.area_km2 != null) lines.push(`Boundary ${int(f.area_km2)} km²`);
-    lines.push(muted("DoD MIRTA. Sized by boundary area: no per-base headcount is published."));
+    lines.push(muted("Mapped in OpenStreetMap. Sized by boundary area: no per-base headcount is published."));
     return lines.join("<br>");
   },
   range(r, m) {
@@ -66,7 +66,7 @@ export const tips = {
     return [
       `<b>${esc(r.name)}</b> ${muted(esc(r.state || ""))}`,
       `Restricted ground · ${esc(comp?.name || "")} · ${int(r.area_km2)} km²`,
-      muted("One of the 30 largest DoD boundaries (MIRTA), drawn on the hexes it covers."),
+      muted(esc(m.data.military?.rules?.ranges || "One of the largest training areas, drawn on the hexes it covers.")),
     ].join("<br>");
   },
   wonder(x, m) {

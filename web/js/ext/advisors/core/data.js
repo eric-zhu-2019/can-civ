@@ -352,33 +352,25 @@ function extendMilitary(data, mil) {
     return m;
   };
   const byState = instBy("state"), byMetro = instBy("cbsa");
-  const src = { personnel: "dmdc_personnel", spending: "oldcc_spending" };
+  const areaOf = new Map();
+  for (const a of mil.areas || []) for (const id of a.cities || []) areaOf.set(id, a);
   states.addFields([
-    F4("mil_active", "Active-duty troops", "int", { unit: "people, by duty state", source: src.personnel, group: "Military", description: `Active-duty personnel of all services incl. Coast Guard, by duty state (${v.personnel || "DMDC"}). Excludes most deployed and temporary-duty personnel.` }),
-    F4("mil_guard_reserve", "Guard & Reserve", "int", { unit: "people", source: src.personnel, group: "Military", description: `National Guard and Reserve members by state (${v.personnel || "DMDC"}).` }),
-    F4("mil_civilian", "DoD civilians", "int", { unit: "people", source: src.personnel, group: "Military", description: `Civilian Defense Department employees by duty state (${v.personnel || "DMDC"}).` }),
-    F4("def_spending", "Defense spending", "money", { unit: "$ per year", source: src.spending, group: "Military", description: `Defense contracts, grants and payroll in the state (${v.spending || "OLDCC"}). Contracts follow the place of performance, not where bases are.` }),
-    F4("def_per_resident", "Defense $ per resident", "usd", { unit: "$ per resident", source: src.spending, group: "Military", description: `Defense spending ÷ residents, as published by OLDCC (${v.spending || "OLDCC"}).` }),
-    F4("def_pct_gdp", "Defense share of GDP", "pct", { unit: "of state GDP", source: src.spending, group: "Military", description: `Defense spending ÷ state GDP, as published by OLDCC (${v.spending || "OLDCC"}).` }),
-    F4("installations", "Installations", "int", { unit: "MIRTA sites", source: "mirta", group: "Military", description: `Active, semi-active and caretaker DoD installations in the state (${v.installations || "MIRTA"}), by the state MIRTA files them under. Sizes are not comparable: a site can be an office or a training range.` }),
+    F4("installations", "Defence sites", "int", { unit: "mapped sites", source: "osm_military", group: "Military", description: `Department of National Defence land mapped in OpenStreetMap whose centre lies in the regional district (${v.installations || "OpenStreetMap"}). Sizes are not comparable: a site can be an armoury or a training area.` }),
   ]);
-  for (const r of states.rows) {
-    const s = mil.states?.[r.key];
-    const p = s?.personnel, sp = s?.spending;
-    Object.assign(r.v, {
-      mil_active: p?.active?.total ?? null, mil_guard_reserve: p?.guard_reserve?.total ?? null, mil_civilian: p?.civilian?.total ?? null,
-      def_spending: sp?.total ?? null, def_per_resident: sp?.per_resident ?? null, def_pct_gdp: sp?.pct_gdp ?? null,
-      installations: s ? byState.get(r.key) || 0 : null,
-    });
-  }
+  for (const r of states.rows) r.v.installations = byState.get(r.key) || 0;
   metros.addFields([
-    F4("encampment", "Garrison", "text", { source: "mirta", group: "Military", description: `Fortress or garrison when the metro passes the Encampment rule; blank otherwise. ${mil.rules?.encampment || mil.rule || ""}` }),
-    F4("installations", "Installations", "int", { unit: "MIRTA sites", source: "mirta", group: "Military", description: `DoD installations (MIRTA) whose point lies in the metro's member counties (${v.installations || "MIRTA"}). Sizes are not comparable.` }),
+    F4("encampment", "Garrison", "text", { source: "osm_military", group: "Military", description: `Fortress or garrison when the city passes the Encampment rule; blank otherwise. ${mil.rules?.encampment || mil.rule || ""}` }),
+    F4("installations", "Defence sites", "int", { unit: "mapped sites", source: "osm_military", group: "Military", description: `Defence sites (OpenStreetMap) in the city (${v.installations || "OpenStreetMap"}). Sizes are not comparable.` }),
+    F4("caf_serving_pct", "Serving members (metro area)", "pct", { unit: "of residents 17+", source: "caf_census", group: "Military", description: "Canadian Armed Forces members (Regular Force and Primary Reserve) among residents 17+ of the city's CMA or CA, counted where they live (2021 Census, 98-10-0141). Blank outside a CMA/CA." }),
+    F4("caf_veterans_pct", "Veterans (metro area)", "pct", { unit: "of residents 17+", source: "caf_census", group: "Military", description: "Veterans among residents 17+ of the city's CMA or CA (2021 Census, 98-10-0142). Blank outside a CMA/CA." }),
   ]);
   for (const r of metros.rows) {
     const c = mil.cities?.[r.key];
+    const a = areaOf.get(r.key);
     r.v.encampment = c ? (c.tier === "fortress" ? "Fortress" : "Garrison") + (c.naval ? " (naval)" : "") : null;
     r.v.installations = byMetro.get(r.key) || 0;
+    r.v.caf_serving_pct = a?.serving_share ?? null;
+    r.v.caf_veterans_pct = a?.veteran_share ?? null;
   }
 }
 

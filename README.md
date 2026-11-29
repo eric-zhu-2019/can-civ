@@ -59,6 +59,7 @@ Each is listed in the in-app Almanac.
 
 ## Not yet adapted from usaciv
 
-Advisors that need data BC does not have yet are hidden (People, Prosperity, Knowledge, Explorer, Military,
-Commerce, Culture). There are no wonders, military or trade layers, no yearly population series for cities, and
-no port tonnage.
+All advisors are adapted. Military uses Department of National Defence land mapped in OpenStreetMap (no official
+open inventory or per-base headcount) and the 2021 Census counts of serving members and Veterans by CMA/CA; there is
+no provincial defence-spending table. There is no trade-routes layer (no open freight-flow data), no yearly
+population series for cities, and no port tonnage.
