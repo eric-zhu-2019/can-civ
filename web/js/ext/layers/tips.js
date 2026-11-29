@@ -99,11 +99,12 @@ export const tips = {
     const com = t.commodities?.[r.top_commodity];
     const lines = [
       `<b>${esc(a)} ⇄ ${esc(b)}</b> ${muted(`trade route #${esc(r.rank)}`)}`,
-      `<b>${usd(r.value_musd * 1e6)}</b> of freight a year, ${num(r.tons_k * 1e3)} short tons (FAF ${esc(t.year ?? "")} estimate)`,
+      `<b>${usd(r.value_musd * 1e6)}</b> of freight a year, ${num(r.tons_k * 1e3)} tonnes (CFAF ${esc(t.year ?? "")} estimate)`,
     ];
     if (modes) lines.push(modes);
     if (com) lines.push(`Top commodity: ${esc(com)}`);
-    lines.push(muted("Both directions summed. Drawn as an arc between each zone's largest city: FAF records where freight starts and ends, not its route."));
+    if (r.partners?.length) lines.push(`Partners: ${r.partners.slice(0, 3).map(([n]) => esc(n)).join(", ")}`);
+    lines.push(muted(`Both directions summed. ${esc(t.path_note || "")}`));
     return lines.join("<br>");
   },
 };

@@ -148,6 +148,7 @@ OSM_MILITARY = ('[out:json][timeout:240];area["ISO3166-2"="CA-BC"][admin_level=4
 FILES.update({
     "osm_military": {"overpass": OSM_MILITARY, "url": "https://overpass-api.de/api/interpreter", "file": "defence/osm_military.json"},
     "caf_serving": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/98100141-eng.zip", "file": "defence/98100141-eng.zip"},
+    "cfaf": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/23100142-eng.zip", "file": "trade/23100142-eng.zip"},
     "caf_veterans": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/98100142-eng.zip", "file": "defence/98100142-eng.zip"},
 })
 
@@ -206,6 +207,9 @@ SOURCES = [
     {"id": "mills", "title": "Major primary timber processing facilities", "publisher": "BC Ministry of Forests",
      "url": "https://catalogue.data.gov.bc.ca/", "license": "Open Government Licence – British Columbia",
      "description": "Operating sawmills, pulp and paper mills, pellet, plywood, veneer and OSB plants with capacities."},
+    {"id": "cfaf", "title": "Canadian Freight Analysis Framework: origin and destination of shipments (23-10-0142)", "publisher": "Statistics Canada",
+     "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2310014201", "license": "Statistics Canada Open Licence",
+     "description": "Value, weight and tonne-kilometres of freight shipped by for-hire truck, rail and air between the Vancouver CMA, the rest of BC, other Canadian regions and the United States and Mexico, by commodity group (2017). Marine and pipeline flows are not included."},
     {"id": "osm_military", "title": "OpenStreetMap: military land in British Columbia", "publisher": "© OpenStreetMap contributors",
      "url": "https://www.openstreetmap.org/copyright", "license": "Open Database License (ODbL)",
      "description": "Mapped boundaries of Department of National Defence land (landuse=military and military=* areas): bases and their parcels, armouries, training areas and ranges. Community-mapped, not an official inventory."},

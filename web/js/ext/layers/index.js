@@ -16,7 +16,7 @@ const TOGGLES = [
   { id: "hubs", label: "Ports & airports", icon: "d-harbor", def: true, title: "USACE principal ports by tonnage, FAA primary and cargo airports", layers: ["hubs"] },
   { id: "military", label: "Military", icon: "m-army", def: true, title: "Defence land as forts, the largest training areas as restricted ground", layers: ["forts", "restricted", "plates"] },
   { id: "wonders", label: "Wonders", icon: "w-landmark", def: true, title: "National parks, the largest provincial parks, research universities and landmarks", layers: ["wonders", "protected", "plates"] },
-  { id: "trade", label: "Trade routes", icon: "t-trade", def: false, title: "The 40 largest freight flows between states (FAF5 estimates)", layers: ["trade"] },
+  { id: "trade", label: "Trade routes", icon: "t-trade", def: false, title: "Freight to, from and within BC by value (Canadian Freight Analysis Framework, 2017)", layers: ["trade"] },
 ];
 
 export function install(app) {

@@ -61,5 +61,6 @@ Each is listed in the in-app Almanac.
 
 All advisors are adapted. Military uses Department of National Defence land mapped in OpenStreetMap (no official
 open inventory or per-base headcount) and the 2021 Census counts of serving members and Veterans by CMA/CA; there is
-no provincial defence-spending table. There is no trade-routes layer (no open freight-flow data), no yearly
-population series for cities, and no port tonnage.
+no provincial defence-spending table. Trade routes come from the Canadian Freight Analysis Framework (2017), which
+splits BC into only the Vancouver CMA and the rest of the province and leaves out marine and pipeline freight. There is
+no yearly population series for cities, and no port tonnage.
