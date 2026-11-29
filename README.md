@@ -39,7 +39,8 @@ python3 -m http.server 5173 --directory web
 ## Deploy
 
 The site is static files. It is hosted on Cloudflare (Workers static assets, `wrangler.jsonc`). A small Worker
-(`worker/index.js`) serves it under `/canciv/`: it redirects `/canciv` to `/canciv/` and strips the prefix; the j3ai.dev root redirects to `/canciv/`. The app
+(`worker/index.js`) serves it under `/canciv/`: it redirects `/canciv` to `/canciv/` and strips the prefix; the j3ai.dev root redirects to `/canciv/`, and
+www.j3ai.dev to j3ai.dev. The app
 uses relative URLs only, so it runs under any path that ends in a slash.
 
 ```bash
@@ -47,7 +48,7 @@ wrangler deploy
 ```
 
 Live at https://j3ai.dev/canciv (route `j3ai.dev/canciv*` in `wrangler.jsonc`; the zone has a proxied placeholder
-record `A @ 192.0.2.1` so requests reach Cloudflare) and at https://bc-civ.ezhu5121.workers.dev.
+records `A @` and `A www`, both `192.0.2.1`, so requests reach Cloudflare) and at https://bc-civ.ezhu5121.workers.dev.
 
 ## Data sources
 
