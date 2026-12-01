@@ -1,7 +1,7 @@
 // Serves the static site in web/ under the /canciv/ path (https://j3ai.dev/canciv/). The site uses relative URLs,
 // so it only needs the trailing slash: /canciv redirects to /canciv/, and /canciv/x is served from the asset x.
 // www.j3ai.dev redirects to the same path on j3ai.dev, and the j3ai.dev root redirects to /canciv/. Other requests
-// (the workers.dev root) are served as is.
+// (robots.txt, sitemap.xml, the workers.dev root) are served from web/ as is.
 const PREFIX = "/canciv";
 // Live BC Hydro outages for the "Power outages" map layer. BC Hydro's outage map feed sends no CORS headers, so the
 // page asks this Worker (api/outages, relative to the site) and the Worker fetches the feed, keeping only the fields the
@@ -29,6 +29,47 @@ async function outages() {
   }
 }
 const ROOT_REDIRECT_HOSTS = new Set(["j3ai.dev"]);
+const SITE = "https://j3ai.dev/canciv/";
+
+// index.html carries the BC map's title, description and share image. The national map is the same page with
+// ?map=canada, so for it the Worker rewrites those tags; search engines and link previews then see each map's own.
+const CANADA_HEAD = {
+  title: "Canada Civ — Canada as a strategy-game map",
+  description: "Explore Canada as a Civ-style hex map: provinces and territories, 152 metro areas with population, GDP and jobs, and lenses for income, home values, immigration and more, from the 2021 Census.",
+  url: SITE + "?map=canada",
+  ogTitle: "Canada as a strategy-game map",
+  ogDescription: "Canada drawn like a 4X strategy map: hex terrain, provinces and territories, and 152 metro areas with yields and data lenses, all from Canadian public data (Statistics Canada, NRCan, NOAA).",
+  image: SITE + "img/og-canada.jpg",
+  imageAlt: "Hex map of Canada with provinces, territories and metro areas",
+};
+
+function setAttr(attr, value) {
+  return { element(el) { el.setAttribute(attr, value); } };
+}
+
+function canadaPage(response) {
+  const h = CANADA_HEAD;
+  return new HTMLRewriter()
+    .on("title", { element(el) { el.setInnerContent(h.title); } })
+    .on('meta[name="description"]', setAttr("content", h.description))
+    .on('link[rel="canonical"]', setAttr("href", h.url))
+    .on('meta[property="og:url"]', setAttr("content", h.url))
+    .on('meta[property="og:title"]', setAttr("content", h.ogTitle))
+    .on('meta[name="twitter:title"]', setAttr("content", h.ogTitle))
+    .on('meta[property="og:description"]', setAttr("content", h.ogDescription))
+    .on('meta[name="twitter:description"]', setAttr("content", h.ogDescription))
+    .on('meta[property="og:image"]', setAttr("content", h.image))
+    .on('meta[name="twitter:image"]', setAttr("content", h.image))
+    .on('meta[property="og:image:alt"]', setAttr("content", h.imageAlt))
+    .transform(response);
+}
+
+// The workers.dev address serves the same site; keep it out of search results so j3ai.dev is the only copy.
+function noindex(response) {
+  const r = new Response(response.body, response);
+  r.headers.set("x-robots-tag", "noindex");
+  return r;
+}
 
 export default {
   async fetch(request, env) {
@@ -46,10 +87,16 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === PREFIX + "/api/outages" || url.pathname === "/api/outages") return outages();
+    let response;
     if (url.pathname.startsWith(PREFIX + "/")) {
       url.pathname = url.pathname.slice(PREFIX.length);
-      return env.ASSETS.fetch(new Request(url, request));
+      response = await env.ASSETS.fetch(new Request(url, request));
+    } else {
+      response = await env.ASSETS.fetch(request);
     }
-    return env.ASSETS.fetch(request);
+    const page = url.pathname === "/" || url.pathname === "/index.html";
+    if (page && url.searchParams.get("map") === "canada" && response.ok) response = canadaPage(response);
+    if (url.hostname.endsWith(".workers.dev")) response = noindex(response);
+    return response;
   },
 };

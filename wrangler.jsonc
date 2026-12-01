@@ -12,6 +12,8 @@
   "routes": [
     { "pattern": "j3ai.dev/canciv*", "zone_name": "j3ai.dev" },
     { "pattern": "j3ai.dev/", "zone_name": "j3ai.dev" },
+    { "pattern": "j3ai.dev/robots.txt", "zone_name": "j3ai.dev" }, // served from web/ for search engines
+    { "pattern": "j3ai.dev/sitemap.xml", "zone_name": "j3ai.dev" },
     { "pattern": "www.j3ai.dev/*", "zone_name": "j3ai.dev" }
   ]
 }

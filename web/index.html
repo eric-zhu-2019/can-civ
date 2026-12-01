@@ -3,20 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Canada Civ — Canada as a strategy game</title>
-  <meta name="description" content="Canada drawn like a 4X strategy map: hex terrain, cities with yields, lenses and resources, all from public data, with a detailed map of British Columbia.">
+  <title>Canada Civ — British Columbia as a strategy-game map</title>
+  <meta name="description" content="Explore British Columbia as a Civ-style hex map: terrain, cities with yields, and lenses for population, income, home values, crime and more, built from the 2021 Census and other public data.">
+  <link rel="canonical" href="https://j3ai.dev/canciv/">
   <meta name="theme-color" content="#131e2a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%232a4d8f'/%3E%3Cpath fill='%23f8f0d8' d='M32 14l4.9 11.3 12.2 1.1-9.3 8.1 2.8 12-10.6-6.4-10.6 6.4 2.8-12-9.3-8.1 12.2-1.1z'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Canada Civ">
-  <meta property="og:title" content="Canada as a strategy-game map">
-  <meta property="og:description" content="Canada and British Columbia drawn like a 4X strategy map: hex terrain, cities with yields, lenses and resources, all from Canadian public data (Statistics Canada, NRCan, GeoBC, NOAA).">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:url" content="https://j3ai.dev/canciv/">
+  <meta property="og:title" content="British Columbia as a strategy-game map">
+  <meta property="og:description" content="British Columbia drawn like a 4X strategy map: hex terrain, cities with yields, lenses and resources, all from Canadian public data (Statistics Canada, NRCan, GeoBC, NOAA).">
+  <meta property="og:image" content="https://j3ai.dev/canciv/img/og-bc.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hex map of British Columbia with terrain, regional districts and resources">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Canada as a strategy-game map">
-  <meta name="twitter:description" content="Canada and British Columbia drawn like a 4X strategy map, from public data.">
+  <meta name="twitter:title" content="British Columbia as a strategy-game map">
+  <meta name="twitter:description" content="British Columbia drawn like a 4X strategy map, from public data.">
+  <meta name="twitter:image" content="https://j3ai.dev/canciv/img/og-bc.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Canada Civ",
+    "url": "https://j3ai.dev/canciv/",
+    "description": "An interactive hex map of Canada and British Columbia drawn like a 4X strategy game, with cities, yields and data lenses built from Statistics Canada's 2021 Census and other Canadian public data.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (web browser)",
+    "inLanguage": "en-CA",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" },
+    "image": "https://j3ai.dev/canciv/img/og-canada.jpg",
+    "spatialCoverage": { "@type": "Place", "name": "Canada" },
+    "keywords": "Canada map, British Columbia map, interactive map, hex map, strategy game map, 2021 Census, Statistics Canada, population, income, GDP",
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/eric-zhu-2019/can-civ",
+    "sameAs": ["https://github.com/eric-zhu-2019/can-civ"]
+  }
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <header class="sr-only">
+    <h1 id="page-heading">Canada Civ: British Columbia and Canada as a strategy-game map</h1>
+    <p>An interactive hex map drawn like a 4X strategy game. Cities show Food, Production, Gold, Science and Culture
+      yields from jobs, GDP and the arts; lenses colour the map by population density, income, home values, age,
+      immigration, education and more. The data comes from Statistics Canada's 2021 Census, NRCan, GeoBC, NOAA and
+      Natural Earth.</p>
+    <p><a href="./">British Columbia map</a> (29 regional districts, municipalities of 5,000 or more people, resources
+      and advisors) · <a href="./?map=canada">Canada map</a> (13 provinces and territories and 152 metropolitan areas and
+      agglomerations) · <a href="https://github.com/eric-zhu-2019/can-civ">Source code on GitHub</a></p>
+  </header>
   <header id="topbar">
     <div class="brand" title="British Columbia"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text">British Columbia</span></div>
     <div id="yields" class="yields" aria-label="National yields"></div>
