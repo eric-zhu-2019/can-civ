@@ -6,7 +6,7 @@ const MAPS = {
     id: "bc", dataDir: "data/", name: "British Columbia", short: "BC",
     state: { one: "regional district", many: "regional districts", One: "Regional district", Many: "Regional districts", code: "census division" },
     noCities: "No municipality of 5,000 or more people in this regional district.",
-    title: "BC Civ — British Columbia as a strategy game",
+    title: "Canada Civ — British Columbia as a strategy game",
     switchTo: { label: "Canada", href: "./?map=canada", title: "Open the map of all of Canada" },
   },
   canada: {

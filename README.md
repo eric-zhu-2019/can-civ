@@ -1,7 +1,7 @@
-# BC Civ
+# Canada Civ
 
-British Columbia, and now all of Canada, drawn like a 4X strategy map: painted hex terrain, cities with yields,
-lenses and resources, all from Canadian public data.
+Canada drawn like a 4X strategy map: painted hex terrain, cities with yields, lenses and resources, all from Canadian
+public data. There are two maps: a detailed one of British Columbia and one of the whole country.
 
 The frontend in `web/` is **[usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy** (MIT), fed with Canadian data in
 usaciv's data contracts. See `NOTICE.md` and `third_party/usaciv-LICENSE`.
@@ -113,3 +113,11 @@ open inventory or per-base headcount) and the 2021 Census counts of serving memb
 no provincial defence-spending table. Trade routes come from the Canadian Freight Analysis Framework (2017), which
 splits BC into only the Vancouver CMA and the rest of the province and leaves out marine and pipeline freight. There is
 no yearly population series for cities, and no port tonnage. The Canada map has none of the advisors yet.
+
+## License
+
+MIT (`LICENSE`). The frontend is derived from usaciv, also MIT; its licence is in `third_party/usaciv-LICENSE` and
+`NOTICE.md` says what was changed. The data in `web/data/` comes from the public sources above and stays under their
+own terms (mostly the Open Government Licence – Canada, the Statistics Canada Open Licence and the Open Government
+Licence – British Columbia; the defence sites are OpenStreetMap data under the ODbL; Natural Earth and NOAA ETOPO
+are public domain).
