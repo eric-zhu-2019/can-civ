@@ -101,8 +101,9 @@ def majority(cell_ids: np.ndarray, labels: np.ndarray, n: int, nodata: int):
     return out, share
 
 
-def raster_points(path, world: World, bbox_ll, decimate_to_m: float):
-    """Read a raster window around BC, decimated to roughly `decimate_to_m`, returning (x_km, y_km, values)."""
+def raster_points(path, world: World, bbox_ll, decimate_to_m: float, crs: str = CRS):
+    """Read a raster window around BC, decimated to roughly `decimate_to_m`, returning (x_km, y_km, values).
+    `crs` is the projection the world's offsets are in (BC Albers unless given)."""
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_HTTP_MULTIRANGE="YES",
                       GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES", VSI_CACHE="TRUE"), rasterio.open(path) as ds:
         src_crs = ds.crs.to_string()
@@ -129,7 +130,8 @@ def raster_points(path, world: World, bbox_ll, decimate_to_m: float):
     cols, rows = np.meshgrid(np.arange(out_w) + 0.5, np.arange(out_h) + 0.5)
     sx = wt.a * cols + wt.b * rows + wt.c
     sy = wt.d * cols + wt.e * rows + wt.f
-    e, n = to_3005(src_crs).transform(sx.ravel(), sy.ravel())
+    from pyproj import Transformer
+    e, n = Transformer.from_crs(src_crs, crs, always_xy=True).transform(sx.ravel(), sy.ravel())
     x, y = world.xy(e, n)
     v = data.ravel()
     keep = (x >= 0) & (y >= 0) & (x <= world.width) & (y <= world.height)

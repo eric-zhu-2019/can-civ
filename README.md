@@ -19,6 +19,22 @@ The hex grid is usaciv's (pointy-top, odd-r), with hexes of 8 km radius: 16,129 
 The frontend's art is tuned for a radius of 25 map units, so coordinates are written in map units of 0.32 km
 (`units_per_km` in `world.json`).
 
+## National map (prototype)
+
+`?map=canada` (https://j3ai.dev/canciv/?map=canada) shows all of Canada from `web/data/canada/`: 25 km hexes (one map
+unit is one km), the 13 provinces and territories as states, the 293 census divisions as counties and the 152 CMAs
+and CAs as cities, with census-division lenses. The **Canada** / **BC** button in the top bar switches maps, and BC's
+panel on the national map links to the detailed BC map. The advisors, City View and the outage layer use BC-only data
+and are left out there (`web/js/app/place.js`).
+
+```bash
+cd pipeline && uv run python canada.py
+```
+
+`canada.py` downloads its extra inputs into `raw/canada/` (census division and CMA boundaries from NRCan's mirror of
+Statistics Canada's 2016 files, whose division codes match 2021; ETOPO 2022 at 60″) and reuses the Census Profile and
+GDP tables that `download.py` fetches, which cover all of Canada.
+
 ## Layout
 
 - `web/` — the static site (plain ES modules and Canvas 2D; no build step). Data in `web/data/*.json`.

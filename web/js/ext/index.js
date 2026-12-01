@@ -4,7 +4,7 @@
 // as an error and does not stop the others. Modules are fetched in parallel and installed in list order.
 // layers/: static map layers (roads, rail, ports, forts, wonders, trade routes) and their toggles.
 // outages/: live BC Hydro power outages (a map layer fed by the Worker's api/outages).
-const MODULES = ["./cityView/index.js", "./advisors/index.js", "./layers/index.js", "./outages/index.js"];
+export const MODULES = ["./cityView/index.js", "./advisors/index.js", "./layers/index.js", "./outages/index.js"];
 
 export async function installExtensions(app, list = MODULES) {
   const loads = list.map((spec) => import(spec).then((m) => ({ m }), (err) => ({ err })));

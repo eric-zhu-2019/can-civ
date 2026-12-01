@@ -2,6 +2,7 @@ import { css } from "../color.js";
 import { esc } from "../format.js";
 import { isCapital } from "../world.js";
 import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+import { PLACE } from "../app/place.js";
 
 /**
  * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
@@ -35,7 +36,7 @@ export function openCityPanel(city, ctx) {
       { title: "Districts · where people work", html: industries(city, nation) },
     ],
     foot: `Source: ${esc(nation.vintage)} (Statistics Canada Census Profile)${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}.
-      Green ×N = this industry's share of jobs is N× its share across BC.`,
+      Green ×N = this industry's share of jobs is N× its share across ${PLACE.short}.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

@@ -1,5 +1,6 @@
 // Keyboard & mouse cheat-sheet.
 import { icon } from "../ui/icon.js";
+import { PLACE } from "./place.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const MOD = isMac ? "⌘" : "Ctrl";
@@ -14,8 +15,8 @@ const ROWS = [
   ]],
   ["Explore", [
     [["Click city"], "Open the city screen"],
-    [["Click land"], "Open that regional district"],
-    [["/", `${MOD} K`], "Search cities and regional districts"],
+    [["Click land"], `Open that ${PLACE.state.one}`],
+    [["/", `${MOD} K`], `Search cities and ${PLACE.state.many}`],
     [["L", "Shift L"], "Next / previous lens"],
     [["Legend"], "Hover or drag the scale to show only that range"],
     [["R"], "Show or hide resources"],

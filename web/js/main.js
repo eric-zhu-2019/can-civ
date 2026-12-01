@@ -17,16 +17,19 @@ import { initSearch } from "./app/search.js";
 import { createEmitter, createHashState, createModes, createUi, createMapToggles } from "./app/api.js";
 import { drawHighlight, drawOverlays, invalidateHighlight, highlightBounds } from "./render/overlays.js";
 import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./render/map.js";
-import { installExtensions } from "./ext/index.js";
+import { installExtensions, MODULES as EXTENSIONS } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
+import { PLACE } from "./app/place.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
 async function loadJSON(name, optional = false) {
+  if (optional && isAbsent(name)) return null;
+  const url = `${PLACE.dataDir}${name}.json`;
   try {
-    const r = await fetch(`data/${name}.json`);
-    if (!r.ok) throw new Error(`data/${name}.json: HTTP ${r.status}`);
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
     if (optional) return null;
@@ -40,6 +43,8 @@ const EAGER_DATA = ["infrastructure", "military", "wonders", "trade"];
 // Data files the BC build does not produce (no open BC data for them): load as null without a request, so the
 // console shows no 404s. Their layers and panels stay hidden, as for any missing file.
 const ABSENT_DATA = new Set([]);
+// The national map (app/place.js) lists the optional files it has; any other is absent.
+const isAbsent = (name) => (PLACE.data ? !PLACE.data.has(name) : ABSENT_DATA.has(name));
 const DATA_NAME = /^[a-z0-9_-]+$/;
 
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
@@ -52,7 +57,25 @@ const DOUBLE_MS = 260;
 const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
+// Title, brand and the switch to the other map (app/place.js).
+function applyPlace() {
+  document.title = PLACE.title;
+  const brand = document.querySelector("#topbar .brand");
+  if (brand) {
+    brand.title = PLACE.name;
+    brand.querySelector(".brand-text").textContent = PLACE.name;
+  }
+  const sw = document.getElementById("btn-map");
+  if (sw) {
+    sw.href = PLACE.switchTo.href;
+    sw.textContent = PLACE.switchTo.label;
+    sw.title = PLACE.switchTo.title;
+    sw.setAttribute("aria-label", PLACE.switchTo.title);
+  }
+}
+
 async function main() {
+  applyPlace();
   const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
     loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
@@ -533,10 +556,10 @@ async function main() {
     announceEl.textContent = "";
     setTimeout(() => (announceEl.textContent = text), 30);
   };
-  const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || "Regional district";
+  const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || PLACE.state.One;
 
   function describeCanvas() {
-    const parts = ["Hex map of British Columbia", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
+    const parts = [`Hex map of ${PLACE.name}`, state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
     if (state.selectedCity) parts.push(`${state.selectedCity.name} selected`);
     else if (state.selectedState != null) parts.push(`${stateName(state.selectedState)} selected`);
     canvas.setAttribute("aria-label", parts.join(", "));
@@ -1143,7 +1166,7 @@ async function main() {
   function loadData(name) {
     if (!DATA_NAME.test(String(name))) return Promise.reject(new Error(`loadData: bad name "${name}"`));
     if (!dataLoads.has(name)) {
-      dataLoads.set(name, (ABSENT_DATA.has(name) ? Promise.resolve(null) : loadJSON(name, true)).then((d) => {
+      dataLoads.set(name, loadJSON(name, true).then((d) => {
         app.data[name] = d ?? null;
         events.emit("data", { name, data: app.data[name] });
         return app.data[name];
@@ -1271,7 +1294,7 @@ async function main() {
   requestAnimationFrame(() => setTimeout(kickEager, 0));
   setTimeout(kickEager, 400);
   // Extensions load after the first frame is on its way; a missing extension folder is fine.
-  installExtensions(app);
+  installExtensions(app, PLACE.skipExtensions ? EXTENSIONS.filter((m) => !PLACE.skipExtensions.some((x) => m.includes(`/${x}/`))) : undefined);
 }
 
 main().catch((err) => {

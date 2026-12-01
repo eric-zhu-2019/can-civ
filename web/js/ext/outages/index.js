@@ -36,8 +36,8 @@ const ago = (ms) => {
 
 export function install(app) {
   const pr = app.data.world?.projection;
-  if (!pr) {
-    console.info("outages: world.json has no projection; layer not added");
+  if (pr?.crs !== "EPSG:3005") {
+    console.info("outages: world.json has no BC Albers projection; layer not added");
     return;
   }
   const K = app.data.world.units_per_km;

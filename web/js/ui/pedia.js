@@ -3,6 +3,7 @@ import { resolveTables } from "../terrain.js";
 import { esc } from "../format.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
+import { PLACE } from "../app/place.js";
 
 const COVER_ICON = { forest_deciduous: "l-forest", forest_evergreen: "l-forest", forest_mixed: "l-forest", cropland: "l-farmland", pasture: "l-farmland", urban: "l-developed" };
 // Glyph colour that reads on a resource medallion (dark on light faces such as nuclear yellow or silver).
@@ -24,14 +25,19 @@ export function initPedia(data) {
   const pages = {
     "About this map": () => `
       ${h2("pedia", "📖", "About this map")}
-      <p>This is the real British Columbia, drawn like a strategy game. Nothing is invented: every tile, city and
+      <p>This is the real ${esc(PLACE.name)}, drawn like a strategy game. Nothing is invented: every tile, city and
       number comes from public data, listed under <i>Sources</i>.</p>
       <h4>How it's built</h4>
-      <p>British Columbia is projected (BC Albers, equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
+      ${PLACE.id === "canada" ? `<p>Canada is projected (Canada Atlas Lambert) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
+      hexes, each about ${Math.round((data.world.grid.radius * 2) / (data.world.units_per_km || 1))} km corner to corner. Each hex belongs to the census
+      division that covers most of it, and to that division's province or territory. Terrain comes from elevation and land-cover samples inside each hex.</p>
+      <p><b>Cities</b> are the 2021 census metropolitan areas and census agglomerations, each on the hex of its biggest place;
+      their numbers are for the whole metro area. For British Columbia in detail (8 km hexes, every municipality of 5,000+),
+      open the <a href="./">BC map</a>.</p>` : `<p>British Columbia is projected (BC Albers, equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
       hexes, each about ${Math.round((data.world.grid.radius * 2) / (data.world.units_per_km || 1))} km corner to corner. Each hex belongs to the regional district and the
       municipality, electoral area or reserve that covers most of it. Terrain comes from elevation and land-cover samples inside each hex.</p>
       <p><b>Cities</b> are BC's incorporated municipalities of 5,000 people or more (2021 Census), each placed on the hex
-      nearest its centre of population. Their numbers are for the municipality itself, not its metro area.</p>
+      nearest its centre of population. Their numbers are for the municipality itself, not its metro area.</p>`}
       <p>The map is a stylised strategy map, not a navigation map: coasts, lakes and rivers follow the hex grid and are
       smoothed, so narrow straits and small lakes do not appear.</p>
       <h4>Controls</h4>
@@ -48,7 +54,10 @@ export function initPedia(data) {
       <p>Unemployment = unemployed ÷ labour force in the census reference week of May 2021, during the pandemic, so
       it runs higher than usual. Home value is the average value of owner-occupied dwellings as their owners estimate it.
       Rent is the median monthly shelter cost of renter households.</p>`,
-    States: () => `
+    States: () => PLACE.id === "canada" ? `
+      ${h2("terrain", "🗺️", "Provinces and territories")}
+      <p>Click any land hex without a city to open its province or territory. A province's numbers are its own totals and
+      medians (${esc(data.nation.vintage)}${data.nation.gdp_vintage ? `; GDP from ${esc(data.nation.gdp_vintage)}` : ""}). <b>Ranks</b> compare the 13; 1 is the largest.</p>` : `
       ${h2("terrain", "🗺️", "Regional districts")}
       <p>Click any land hex without a city to open its regional district. BC's 29 regional districts (census
       divisions) take the place of states on this map. A district's numbers are its own totals and medians from the
@@ -78,14 +87,14 @@ export function initPedia(data) {
       <h4>${icon("r-hydro", "💧", { size: 16 })} Water</h4>
       <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
       <h4>Beyond the borders</h4>
-      <p class="muted">Land outside BC (Alberta, Yukon, the Northwest Territories, Alaska, Washington, Idaho and Montana) is drawn under a light fog:
+      <p class="muted">${PLACE.id === "canada" ? "Land outside Canada (the United States and Greenland)" : "Land outside BC (Alberta, Yukon, the Northwest Territories, Alaska, Washington, Idaho and Montana)"} is drawn under a light fog:
       it is shown for context and not mapped in detail.</p>`;
     },
     Lenses: () => `
       ${h2("layers", "▤", "Lenses")}
-      <p>Lenses recolour the map by one measure (${esc(data.lenses.vintage)}). People and prosperity lenses use the
-      figures of the municipality, electoral area or reserve that covers most of each hex; population density is counted
-      per hex from dissemination-area populations; land lenses are the hex's own land-cover shares.</p>
+      <p>Lenses recolour the map by one measure (${esc(data.lenses.vintage)}). ${PLACE.id === "canada"
+        ? "People and prosperity lenses use the figures of the census division that covers most of each hex"
+        : "People and prosperity lenses use the figures of the municipality, electoral area or reserve that covers most of each hex; population density is counted per hex from dissemination-area populations"}; land lenses are the hex's own land-cover shares.</p>
       <p>The legend shows how many hexes fall at each value. Hover or drag on it to show only that range on the map.</p>
       ${(data.lenses.groups || [{ id: null, name: "" }]).map((g) => {
         const ls = data.lenses.lenses.filter((l) => !g.id || l.group === g.id);
