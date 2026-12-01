@@ -8,6 +8,7 @@ import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
 import { installSheetSwipe } from "./ui/infoPanel.js";
+import { initPanelResize, panelWidth } from "./ui/panelResize.js";
 import { initPedia } from "./ui/pedia.js";
 import { initYieldReports } from "./ui/yieldReport.js";
 import { Minimap } from "./ui/minimap.js";
@@ -44,7 +45,6 @@ const DATA_NAME = /^[a-z0-9_-]+$/;
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
 const snapshotModule = import("./render/snapshot.js").catch(() => null);
 
-const PANEL_W = 394; // city panel width + margins (css #city-panel)
 const TOPBAR_H = 40;
 const CACHE_MARGIN = 160; // css px of map rendered beyond each edge of the viewport, so short pans are a blit
 const PAN_LEAD = 0.6; // a pan that runs off the cache re-renders it shifted this share of the margin ahead
@@ -425,7 +425,7 @@ async function main() {
       return { x0: 0, y0: TOPBAR_H, x1: cam.w, y1: sheet ? cam.h * 0.45 : cam.h - 56 };
     }
     const dl = d.l, dr = d.r;
-    const x1 = cam.w - dr - (panelOpen && cam.w > 760 ? PANEL_W : 0);
+    const x1 = cam.w - dr - (panelOpen && cam.w > 760 ? panelWidth() + 24 : 0); // panel + its 12px margins
     return { x0: Math.min(dl, x1 - 100), y0: TOPBAR_H, x1, y1: cam.h };
   }
 
@@ -595,6 +595,7 @@ async function main() {
   }
 
   installSheetSwipe(() => clearSelection());
+  initPanelResize({ onChange: () => requestDraw() });
 
   // --- URL state -------------------------------------------------------------------------------------------------
   // #state= accepts a FIPS code ("48", "6"), a postal code ("TX", "tx") or a name ("Texas"). Links keep the form
