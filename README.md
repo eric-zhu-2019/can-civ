@@ -6,6 +6,15 @@ from Canadian public data.
 The frontend in `web/` is **[usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy** (MIT), fed with BC data in
 usaciv's data contracts. See `NOTICE.md` and `third_party/usaciv-LICENSE`.
 
+## Demo
+
+[British Columbia](https://j3ai.dev/canciv/) and [all of Canada](https://j3ai.dev/canciv/?map=canada). The button
+at the right of the top bar switches between them.
+
+| British Columbia | Canada |
+|---|---|
+| [![The BC map: regional districts, resources and terrain](docs/img/bc.jpg)](https://j3ai.dev/canciv/) | [![The Canada map: provinces, territories and metro areas](docs/img/canada.jpg)](https://j3ai.dev/canciv/?map=canada) |
+
 ## How BC maps onto usaciv
 
 | usaciv | here |
