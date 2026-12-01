@@ -8,22 +8,22 @@ usaciv's data contracts. See `NOTICE.md` and `third_party/usaciv-LICENSE`.
 
 ## Demo
 
-Live at **[j3ai.dev/canciv](https://j3ai.dev/canciv/)** (British Columbia) and
-**[j3ai.dev/canciv/?map=canada](https://j3ai.dev/canciv/?map=canada)** (all of Canada). The **Canada** / **BC** button
-at the right of the top bar switches between them.
+Live at **[j3ai.dev/canciv](https://j3ai.dev/canciv/)** (all of Canada), with British Columbia in detail at
+**[j3ai.dev/canciv/?map=bc](https://j3ai.dev/canciv/?map=bc)**. The **BC** / **Canada** button at the right of the top
+bar switches between them, and BC's panel on the Canada map opens the BC map.
 
 ![A tour of the BC map: terrain, City View, lenses, trade routes, advisors and search](docs/img/demo.gif)
 
-| British Columbia | Canada |
+| Canada | British Columbia |
 |---|---|
-| [![The BC map: regional districts, resources and terrain](docs/img/bc.jpg)](https://j3ai.dev/canciv/) | [![The Canada map: provinces, territories and metro areas](docs/img/canada.jpg)](https://j3ai.dev/canciv/?map=canada) |
+| [![The Canada map: provinces, territories and metro areas](docs/img/canada.jpg)](https://j3ai.dev/canciv/) | [![The BC map: regional districts, resources and terrain](docs/img/bc.jpg)](https://j3ai.dev/canciv/?map=bc) |
 
 ## Two maps
 
 The same frontend draws two maps. `web/js/app/place.js` picks one from the `map` query parameter and sets its data
 folder and wording.
 
-| usaciv | BC map (`./`) | Canada map (`./?map=canada`) |
+| usaciv | BC map (`./?map=bc`) | Canada map (`./`, the default) |
 |---|---|---|
 | nation | British Columbia | Canada |
 | states | the 29 regional districts (census divisions) | the 13 provinces and territories |
@@ -47,7 +47,8 @@ and farmland). It is coarser than the BC map:
 - GDP is from 36-10-0468 for CMAs; for CAs it is the province's non-CMA GDP shared out by labour force, and flagged as
   an estimate.
 - The advisors, City View, resources and the power outage layer use BC-only data and are left out.
-- BC's panel on the national map links to the detailed BC map.
+- BC's panel on the national map links to the detailed BC map. Old BC links without `?map=bc` (those naming a BC
+  municipality or regional district) still open the BC map, and `?map=canada` redirects to the default page.
 
 ## Layout
 

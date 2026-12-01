@@ -44,7 +44,7 @@ export function openStatePanel(idx, ctx) {
       hasEcon && { title: "Amenities &amp; Housing", html: amenities(st, n) + gdpRow(st) },
       st.jobs && { title: "Top industries · where people work", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
-      PLACE.id === "canada" && geo.fips === "59" && { title: "In detail", html: `<p><a href="./">Open the British Columbia map</a>: 8 km hexes, its 29 regional districts and every municipality of 5,000+ people.</p>` },
+      PLACE.id === "canada" && geo.fips === "59" && { title: "In detail", html: `<p><a href="./?map=bc">Open the British Columbia map</a>: 8 km hexes, its 29 regional districts and every municipality of 5,000+ people.</p>` },
       !hasEcon && { title: "Data", html: `<p class="muted">${PLACE.state.One} statistics are not in this data build (states.json is missing).</p>` },
     ],
     foot: `Source: ${esc(nation.vintage)}${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}. Ranks are among the ${count} ${PLACE.state.many} (1 = largest).`,

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Canada Civ — British Columbia as a strategy-game map</title>
-  <meta name="description" content="Explore British Columbia as a Civ-style hex map: terrain, cities with yields, and lenses for population, income, home values, crime and more, built from the 2021 Census and other public data.">
+  <title>Canada Civ — Canada as a strategy-game map</title>
+  <meta name="description" content="Explore Canada as a Civ-style hex map: provinces and territories, 152 metro areas with population, GDP and jobs, and lenses for income, home values, immigration and more, from the 2021 Census.">
   <link rel="canonical" href="https://j3ai.dev/canciv/">
   <meta name="theme-color" content="#131e2a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%232a4d8f'/%3E%3Cpath fill='%23f8f0d8' d='M32 14l4.9 11.3 12.2 1.1-9.3 8.1 2.8 12-10.6-6.4-10.6 6.4 2.8-12-9.3-8.1 12.2-1.1z'/%3E%3C/svg%3E">
@@ -12,16 +12,16 @@
   <meta property="og:site_name" content="Canada Civ">
   <meta property="og:locale" content="en_CA">
   <meta property="og:url" content="https://j3ai.dev/canciv/">
-  <meta property="og:title" content="British Columbia as a strategy-game map">
-  <meta property="og:description" content="British Columbia drawn like a 4X strategy map: hex terrain, cities with yields, lenses and resources, all from Canadian public data (Statistics Canada, NRCan, GeoBC, NOAA).">
-  <meta property="og:image" content="https://j3ai.dev/canciv/img/og-bc.jpg">
+  <meta property="og:title" content="Canada as a strategy-game map">
+  <meta property="og:description" content="Canada drawn like a 4X strategy map: hex terrain, provinces and territories, and 152 metro areas with yields and data lenses, all from Canadian public data (Statistics Canada, NRCan, NOAA).">
+  <meta property="og:image" content="https://j3ai.dev/canciv/img/og-canada.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Hex map of British Columbia with terrain, regional districts and resources">
+  <meta property="og:image:alt" content="Hex map of Canada with provinces, territories and metro areas">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="British Columbia as a strategy-game map">
-  <meta name="twitter:description" content="British Columbia drawn like a 4X strategy map, from public data.">
-  <meta name="twitter:image" content="https://j3ai.dev/canciv/img/og-bc.jpg">
+  <meta name="twitter:title" content="Canada as a strategy-game map">
+  <meta name="twitter:description" content="Canada drawn like a 4X strategy map, from public data, with a detailed map of British Columbia.">
+  <meta name="twitter:image" content="https://j3ai.dev/canciv/img/og-canada.jpg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -46,17 +46,17 @@
 </head>
 <body>
   <header class="sr-only">
-    <h1 id="page-heading">Canada Civ: British Columbia and Canada as a strategy-game map</h1>
+    <h1 id="page-heading">Canada Civ: Canada as a strategy-game map</h1>
     <p>An interactive hex map drawn like a 4X strategy game. Cities show Food, Production, Gold, Science and Culture
       yields from jobs, GDP and the arts; lenses colour the map by population density, income, home values, age,
       immigration, education and more. The data comes from Statistics Canada's 2021 Census, NRCan, GeoBC, NOAA and
       Natural Earth.</p>
-    <p><a href="./">British Columbia map</a> (29 regional districts, municipalities of 5,000 or more people, resources
-      and advisors) · <a href="./?map=canada">Canada map</a> (13 provinces and territories and 152 metropolitan areas and
-      agglomerations) · <a href="https://github.com/eric-zhu-2019/can-civ">Source code on GitHub</a></p>
+    <p><a href="./">Canada map</a> (13 provinces and territories and 152 metropolitan areas and agglomerations) ·
+      <a href="./?map=bc">British Columbia map</a> (29 regional districts, municipalities of 5,000 or more people,
+      resources and advisors) · <a href="https://github.com/eric-zhu-2019/can-civ">Source code on GitHub</a></p>
   </header>
   <header id="topbar">
-    <div class="brand" title="British Columbia"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text">British Columbia</span></div>
+    <div class="brand" title="Canada"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text">Canada</span></div>
     <div id="yields" class="yields" aria-label="National yields"></div>
     <div class="spacer"></div>
     <div class="search" role="search">
@@ -70,12 +70,12 @@
       <button id="btn-share" class="btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Share this view" title="Share: copy a link or download an image"></button>
       <button id="btn-help" class="btn btn-icon" aria-label="Keyboard and mouse help" title="Help (?)"></button>
       <button id="btn-pedia" class="btn" aria-label="Open the Almanac" title="What every number means and where it comes from"></button>
-      <a id="btn-map" class="btn" href="./?map=canada" title="Open the map of all of Canada" aria-label="Open the map of all of Canada">Canada</a>
+      <a id="btn-map" class="btn" href="./?map=bc" title="Open the detailed map of British Columbia" aria-label="Open the detailed map of British Columbia">BC</a>
       <a id="btn-github" class="btn btn-icon" href="https://github.com/eric-zhu-2019/can-civ" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source on GitHub"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
     </div>
   </header>
 
-  <canvas id="map" role="img" aria-label="Hex map of British Columbia"></canvas>
+  <canvas id="map" role="img" aria-label="Hex map of Canada"></canvas>
 
   <div id="tooltip" class="tooltip" hidden></div>
   <aside id="city-panel" class="panel" hidden role="region" aria-label="Details"></aside>

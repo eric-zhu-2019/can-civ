@@ -31,24 +31,24 @@ async function outages() {
 const ROOT_REDIRECT_HOSTS = new Set(["j3ai.dev"]);
 const SITE = "https://j3ai.dev/canciv/";
 
-// index.html carries the BC map's title, description and share image. The national map is the same page with
-// ?map=canada, so for it the Worker rewrites those tags; search engines and link previews then see each map's own.
-const CANADA_HEAD = {
-  title: "Canada Civ — Canada as a strategy-game map",
-  description: "Explore Canada as a Civ-style hex map: provinces and territories, 152 metro areas with population, GDP and jobs, and lenses for income, home values, immigration and more, from the 2021 Census.",
-  url: SITE + "?map=canada",
-  ogTitle: "Canada as a strategy-game map",
-  ogDescription: "Canada drawn like a 4X strategy map: hex terrain, provinces and territories, and 152 metro areas with yields and data lenses, all from Canadian public data (Statistics Canada, NRCan, NOAA).",
-  image: SITE + "img/og-canada.jpg",
-  imageAlt: "Hex map of Canada with provinces, territories and metro areas",
+// index.html carries the Canada map's title, description and share image. The BC map is the same page with ?map=bc,
+// so for it the Worker rewrites those tags; search engines and link previews then see each map's own.
+const BC_HEAD = {
+  title: "Canada Civ — British Columbia as a strategy-game map",
+  description: "Explore British Columbia as a Civ-style hex map: terrain, cities with yields, and lenses for population, income, home values, crime and more, built from the 2021 Census and other public data.",
+  url: SITE + "?map=bc",
+  ogTitle: "British Columbia as a strategy-game map",
+  ogDescription: "British Columbia drawn like a 4X strategy map: hex terrain, cities with yields, lenses and resources, all from Canadian public data (Statistics Canada, NRCan, GeoBC, NOAA).",
+  image: SITE + "img/og-bc.jpg",
+  imageAlt: "Hex map of British Columbia with terrain, regional districts and resources",
 };
 
 function setAttr(attr, value) {
   return { element(el) { el.setAttribute(attr, value); } };
 }
 
-function canadaPage(response) {
-  const h = CANADA_HEAD;
+function bcPage(response) {
+  const h = BC_HEAD;
   return new HTMLRewriter()
     .on("title", { element(el) { el.setInnerContent(h.title); } })
     .on('meta[name="description"]', setAttr("content", h.description))
@@ -86,6 +86,10 @@ export default {
       url.pathname = PREFIX + "/";
       return Response.redirect(url.toString(), 301);
     }
+    if (url.pathname === PREFIX + "/" && url.searchParams.get("map") === "canada") {
+      url.searchParams.delete("map"); // Canada is the default map now; the old link keeps working
+      return Response.redirect(url.toString(), 301);
+    }
     if (url.pathname === PREFIX + "/api/outages" || url.pathname === "/api/outages") return outages();
     let response;
     if (url.pathname.startsWith(PREFIX + "/")) {
@@ -95,7 +99,7 @@ export default {
       response = await env.ASSETS.fetch(request);
     }
     const page = url.pathname === "/" || url.pathname === "/index.html";
-    if (page && url.searchParams.get("map") === "canada" && response.ok) response = canadaPage(response);
+    if (page && url.searchParams.get("map") === "bc" && response.ok) response = bcPage(response);
     if (url.hostname.endsWith(".workers.dev")) response = noindex(response);
     return response;
   },

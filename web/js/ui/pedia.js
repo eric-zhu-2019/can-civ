@@ -33,7 +33,7 @@ export function initPedia(data) {
       division that covers most of it, and to that division's province or territory. Terrain comes from elevation and land-cover samples inside each hex.</p>
       <p><b>Cities</b> are the 2021 census metropolitan areas and census agglomerations, each on the hex of its biggest place;
       their numbers are for the whole metro area. For British Columbia in detail (8 km hexes, every municipality of 5,000+),
-      open the <a href="./">BC map</a>.</p>` : `<p>British Columbia is projected (BC Albers, equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
+      open the <a href="./?map=bc">BC map</a>.</p>` : `<p>British Columbia is projected (BC Albers, equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
       hexes, each about ${Math.round((data.world.grid.radius * 2) / (data.world.units_per_km || 1))} km corner to corner. Each hex belongs to the regional district and the
       municipality, electoral area or reserve that covers most of it. Terrain comes from elevation and land-cover samples inside each hex.</p>
       <p><b>Cities</b> are BC's incorporated municipalities of 5,000 people or more (2021 Census), each placed on the hex
