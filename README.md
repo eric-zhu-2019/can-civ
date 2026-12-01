@@ -54,8 +54,14 @@ records `A @` and `A www`, both `192.0.2.1`, so requests reach Cloudflare).
 
 Statistics Canada 2021 Census Profile (SDMX API) and GDP by metro (36-10-0468); 2021 census boundaries and the
 1:125,000 coastline from the BC Data Catalogue; NOAA ETOPO 2022; NRCan 2020 Land Cover of Canada; BC Freshwater
-Atlas lakes; Natural Earth; NRCan/NACEI power plants; BC MINFILE; BC timber mills; BC Energy Regulator wells.
-Each is listed in the in-app Almanac.
+Atlas lakes; Natural Earth; NRCan/NACEI power plants; BC MINFILE; BC timber mills; BC Energy Regulator wells;
+Statistics Canada crime severity index by police service (35-10-0063) with the BC police jurisdiction boundaries (used
+only to assign rural hexes to their RCMP detachment). Each is listed in the in-app Almanac.
+
+The **Power outages** map layer is live: the page asks the Worker for `api/outages`, and the Worker fetches BC Hydro's
+outage map feed (which sends no CORS headers), keeps the fields the map uses and lets Cloudflare cache it for two
+minutes. Run the site with the Worker locally with `npx wrangler dev` (http://localhost:8787); a plain static server
+serves everything but the outage layer.
 
 ## Not yet adapted from usaciv
 

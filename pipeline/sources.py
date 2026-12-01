@@ -150,6 +150,8 @@ FILES.update({
     "caf_serving": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/98100141-eng.zip", "file": "defence/98100141-eng.zip"},
     "cfaf": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/23100142-eng.zip", "file": "trade/23100142-eng.zip"},
     "caf_veterans": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/98100142-eng.zip", "file": "defence/98100142-eng.zip"},
+    "crime_csi": {"url": "https://www150.statcan.gc.ca/n1/tbl/csv/35100063-eng.zip", "file": "crime/35100063-eng.zip"},
+    "police_jurisdictions": {"url": WFS + "WHSE_ADMIN_BOUNDARIES.ADM_POLICE_JRSDCTN_BNDRY_SP", "file": "wfs/police_jurisdictions.geojson"},
 })
 
 # Read remotely (cloud-optimised GeoTIFF, only the BC window at a reduced level is fetched).
@@ -219,6 +221,15 @@ SOURCES = [
     {"id": "bcer_wells", "title": "Oil and gas well surface locations", "publisher": "BC Energy Regulator",
      "url": "https://catalogue.data.gov.bc.ca/", "license": "Open Government Licence – British Columbia",
      "description": "Active producing gas and oil wells, grouped into gas-field hexes."},
+    {"id": "crime_csi", "title": "Crime severity index and weighted clearance rates, police services in British Columbia (35-10-0063)", "publisher": "Statistics Canada",
+     "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3510006301", "license": "Statistics Canada Open Licence",
+     "description": "Police-reported crime weighted by seriousness (Canada 2006 = 100), overall and violent, for each municipal police service and RCMP detachment (municipal and rural parts), from the Uniform Crime Reporting Survey."},
+    {"id": "police_jurisdictions", "title": "Police Jurisdiction Boundaries", "publisher": "BC Ministry of Public Safety and Solicitor General",
+     "url": "https://catalogue.data.gov.bc.ca/dataset/police-jurisdiction-boundaries", "license": "Access Only (BC Data Catalogue)",
+     "description": "Areas policed by each RCMP detachment and municipal police department. Used only to tell which detachment polices each rural hex; the boundaries are not redistributed."},
+    {"id": "bchydro_outages", "title": "BC Hydro current power outages", "publisher": "BC Hydro",
+     "url": "https://www.bchydro.com/power-outages/app/outage-list.html", "license": "BC Hydro website terms of use",
+     "description": "Live outages with the area affected, customers out, cause and crew status, fetched from BC Hydro's outage map every few minutes and cached by this site's Worker."},
 ]
 
 

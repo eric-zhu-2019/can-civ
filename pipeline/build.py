@@ -3,6 +3,7 @@
 import time
 
 import cityview
+import crime
 import extras
 import infra
 import subdivisions
@@ -13,7 +14,7 @@ import people
 import world
 
 if __name__ == "__main__":
-    for name, step in [("world", world.build), ("people", people.build), ("extras", extras.build), ("infra", infra.build), ("cityview", cityview.build), ("subdivisions", subdivisions.build), ("wonders", wonders.build), ("military", military.build), ("trade", trade.build)]:
+    for name, step in [("world", world.build), ("people", people.build), ("extras", extras.build), ("infra", infra.build), ("cityview", cityview.build), ("subdivisions", subdivisions.build), ("wonders", wonders.build), ("military", military.build), ("trade", trade.build), ("crime", crime.build)]:
         t = time.time()
         print(f"== {name}")
         step()

@@ -239,6 +239,8 @@ def build():
         "width": round(float(to_map(world.width)), 1), "height": round(float(to_map(world.height)), 1),
         "margin": round(float(to_map(70.0)), 1),
         "units_per_km": K,
+        # map units = (BC Albers metres − offset) / 1000 · units_per_km, y down: lets the browser place live lon/lat data
+        "projection": {"crs": "EPSG:3005", "x_offset_m": world.x_offset_m, "y_offset_m": world.y_offset_m},
         "owner": owner.tolist(), "county": county.astype(int).tolist(),
         "elev": np.round(elev).astype(int).tolist(), "elev_max": np.round(elev_max).astype(int).tolist(),
         "water": water.astype(int).tolist(), "relief": relief.astype(int).tolist(), "cover": cover.astype(int).tolist(),
