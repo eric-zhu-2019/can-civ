@@ -1,60 +1,74 @@
 # BC Civ
 
-British Columbia drawn like a 4X strategy map: painted hex terrain, cities with yields, lenses and resources, all
-from Canadian public data.
+British Columbia, and now all of Canada, drawn like a 4X strategy map: painted hex terrain, cities with yields,
+lenses and resources, all from Canadian public data.
 
-The frontend in `web/` is **[usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy** (MIT), fed with BC data in
+The frontend in `web/` is **[usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy** (MIT), fed with Canadian data in
 usaciv's data contracts. See `NOTICE.md` and `third_party/usaciv-LICENSE`.
 
 ## Demo
 
-[British Columbia](https://j3ai.dev/canciv/) and [all of Canada](https://j3ai.dev/canciv/?map=canada). The button
+Live at **[j3ai.dev/canciv](https://j3ai.dev/canciv/)** (British Columbia) and
+**[j3ai.dev/canciv/?map=canada](https://j3ai.dev/canciv/?map=canada)** (all of Canada). The **Canada** / **BC** button
 at the right of the top bar switches between them.
+
+![A tour of the BC map: terrain, City View, lenses, trade routes, advisors and search](docs/img/demo.gif)
 
 | British Columbia | Canada |
 |---|---|
 | [![The BC map: regional districts, resources and terrain](docs/img/bc.jpg)](https://j3ai.dev/canciv/) | [![The Canada map: provinces, territories and metro areas](docs/img/canada.jpg)](https://j3ai.dev/canciv/?map=canada) |
 
-## How BC maps onto usaciv
+## Two maps
 
-| usaciv | here |
-|---|---|
-| nation | British Columbia |
-| states | the 29 regional districts (census divisions) |
-| counties | the 751 census subdivisions (municipalities, electoral areas, reserves) |
-| cities | incorporated municipalities of 5,000+ people (2021 Census), one hex each |
+The same frontend draws two maps. `web/js/app/place.js` picks one from the `map` query parameter and sets its data
+folder and wording.
 
-The hex grid is usaciv's (pointy-top, odd-r), with hexes of 8 km radius: 16,129 cells, about 5,700 of them BC land.
-The frontend's art is tuned for a radius of 25 map units, so coordinates are written in map units of 0.32 km
-(`units_per_km` in `world.json`).
+| usaciv | BC map (`./`) | Canada map (`./?map=canada`) |
+|---|---|---|
+| nation | British Columbia | Canada |
+| states | the 29 regional districts (census divisions) | the 13 provinces and territories |
+| counties | the 751 census subdivisions (municipalities, electoral areas, reserves) | the 293 census divisions |
+| cities | incorporated municipalities of 5,000+ people (2021 Census), one hex each | the 152 census metropolitan areas and agglomerations (CMAs and CAs) |
+| hexes | 8 km radius, 16,129 cells, about 5,700 of them BC land | 25 km radius, 17,292 cells, about 5,800 of them Canadian land |
+| projection | BC Albers (EPSG:3005) | Canada Atlas Lambert (EPSG:3978) |
+| data | `web/data/` | `web/data/canada/` |
 
-## National map (prototype)
+Both use usaciv's hex grid (pointy-top, odd-r). The frontend's art is tuned for a radius of 25 map units, so the BC
+map writes coordinates in map units of 0.32 km and the Canada map in units of 1 km (`units_per_km` in `world.json`).
 
-`?map=canada` (https://j3ai.dev/canciv/?map=canada) shows all of Canada from `web/data/canada/`: 25 km hexes (one map
-unit is one km), the 13 provinces and territories as states, the 293 census divisions as counties and the 152 CMAs
-and CAs as cities, with census-division lenses. The **Canada** / **BC** button in the top bar switches maps, and BC's
-panel on the national map links to the detailed BC map. The advisors, City View and the outage layer use BC-only data
-and are left out there (`web/js/app/place.js`).
+### What the Canada map has
 
-```bash
-cd pipeline && uv run python canada.py
-```
+Terrain, borders, rivers, province and territory panels, city panels with yields and jobs, search, and ten lenses
+(population density, income, home value, median age, immigrants, Indigenous identity, degrees, home ownership, forest
+and farmland). It is coarser than the BC map:
 
-`canada.py` downloads its extra inputs into `raw/canada/` (census division and CMA boundaries from NRCan's mirror of
-Statistics Canada's 2016 files, whose division codes match 2021; ETOPO 2022 at 60″) and reuses the Census Profile and
-GDP tables that `download.py` fetches, which cover all of Canada.
+- Lenses other than forest and farmland use census-division figures, so population density is averaged over each
+  division; there is no national per-hex density.
+- GDP is from 36-10-0468 for CMAs; for CAs it is the province's non-CMA GDP shared out by labour force, and flagged as
+  an estimate.
+- The advisors, City View, resources and the power outage layer use BC-only data and are left out.
+- BC's panel on the national map links to the detailed BC map.
 
 ## Layout
 
-- `web/` — the static site (plain ES modules and Canvas 2D; no build step). Data in `web/data/*.json`.
+- `web/` — the static site (plain ES modules and Canvas 2D; no build step). BC data in `web/data/*.json`, Canada data
+  in `web/data/canada/*.json`.
 - `pipeline/` — Python: `download.py` fetches the sources into `raw/`; `build.py` runs
-  `world.py` (terrain), `people.py` (cities, districts, province) and `extras.py` (lenses, resources, sources).
+  `world.py` (terrain), `people.py` (cities, districts, province) and `extras.py` (lenses, resources, sources) for the
+  BC map; `canada.py` builds the Canada map.
 - `docs/USACIV_DATA_CONTRACTS.md` — usaciv's data contracts, the spec the pipeline writes to.
 
 ## Build and run
 
 ```bash
 cd pipeline && uv sync && .venv/bin/python download.py && .venv/bin/python build.py
+```
+
+Then the Canada map (it reuses the national Census Profile and GDP tables that `download.py` fetches, and downloads its
+own extra inputs into `raw/canada/`):
+
+```bash
+cd pipeline && .venv/bin/python canada.py
 ```
 
 ```bash
@@ -83,6 +97,10 @@ Atlas lakes; Natural Earth; NRCan/NACEI power plants; BC MINFILE; BC timber mill
 Statistics Canada crime severity index by police service (35-10-0063) with the BC police jurisdiction boundaries (used
 only to assign rural hexes to their RCMP detachment). Each is listed in the in-app Almanac.
 
+The Canada map adds Statistics Canada's census division and CMA/CA boundaries (the 2016 files from NRCan's mirror,
+whose division codes match 2021; the 2021 boundary service was not reachable), CMA and CA names from 17-10-0148, NOAA
+ETOPO 2022 at 60″, and Natural Earth populated places for city centres.
+
 The **Power outages** map layer is live: the page asks the Worker for `api/outages`, and the Worker fetches BC Hydro's
 outage map feed (which sends no CORS headers), keeps the fields the map uses and lets Cloudflare cache it for two
 minutes. Run the site with the Worker locally with `npx wrangler dev` (http://localhost:8787); a plain static server
@@ -90,8 +108,8 @@ serves everything but the outage layer.
 
 ## Not yet adapted from usaciv
 
-All advisors are adapted. Military uses Department of National Defence land mapped in OpenStreetMap (no official
+On the BC map, all advisors are adapted. Military uses Department of National Defence land mapped in OpenStreetMap (no official
 open inventory or per-base headcount) and the 2021 Census counts of serving members and Veterans by CMA/CA; there is
 no provincial defence-spending table. Trade routes come from the Canadian Freight Analysis Framework (2017), which
 splits BC into only the Vancouver CMA and the rest of the province and leaves out marine and pipeline freight. There is
-no yearly population series for cities, and no port tonnage.
+no yearly population series for cities, and no port tonnage. The Canada map has none of the advisors yet.
